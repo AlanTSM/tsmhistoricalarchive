@@ -1,0 +1,647 @@
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiniela interactiva de TSM</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;margin:0;background:#07301f;background-image:linear-gradient(180deg,#0b4a2f,#06281a 220px);color:#eef7f0;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;max-width:1180px;margin:0 auto 14px}
+h1{display:flex;align-items:center;gap:10px;color:#fff;margin:0;font-size:28px;letter-spacing:.2px}
+h1 .tsm{color:#ffd94d}
+.info-icon{width:24px;height:24px;cursor:pointer;fill:#ffd94d}
+.jornada-selector{display:flex;align-items:center;gap:10px;background:#0e5a38;padding:10px 14px;border-radius:10px;border:1px solid #1b7a4b}
+.jornada-selector label{font-weight:700;color:#fff}
+.jornada-selector select{padding:9px 12px;font-size:1em;border:2px solid #1b7a4b;border-radius:8px;background:#fff;color:#07301f;font-weight:600;cursor:pointer;min-width:210px}
+.spinner-container{display:flex;justify-content:center;padding:40px}
+.spinner{border:6px solid #14532d;border-top:6px solid #ffd94d;border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.jornada-title{max-width:1180px;margin:0 auto 12px;font-size:1.35em;color:#fff}
+.main-container{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start;max-width:1180px;margin:0 auto}
+.match-card{background:#fff;color:#123524;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(0,0,0,.25);border-left:5px solid #0e7a45}
+.match-teams{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.team-cell{display:flex;flex-direction:column;gap:3px;min-width:150px;flex:1}
+.team-visitante{align-items:flex-end;text-align:right}
+.team-row{display:flex;align-items:center;gap:8px}
+.team-visitante .team-row{flex-direction:row-reverse}
+.team-name{font-weight:700}
+.team-shield{width:26px;height:26px;object-fit:contain}
+.team-position{font-size:.78em;color:#5b7263;font-weight:600}
+.vs-cell{align-self:center;font-weight:800;color:#0e7a45;background:#e7f4ec;border-radius:999px;padding:3px 10px}
+.form-indicator{display:flex;gap:3px;margin-top:2px}
+.team-visitante .form-indicator{flex-direction:row-reverse}
+.form-dot{width:14px;height:14px;border-radius:50%;border:1px solid #cbd5cf;background:transparent}
+.form-dot.win{background:#16a34a}.form-dot.draw{background:#facc15}.form-dot.loss{background:#dc2626}.form-dot.empty{background:#e5e7eb}
+.quiniela-buttons{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.quiniela-btn{border:2px solid #cfe3d6;background:#f2f8f4;color:#07301f;font-weight:800;font-size:17px;cursor:pointer;border-radius:9px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;line-height:1.15;transition:all .15s}
+.quiniela-btn .prob{font-size:12px;font-weight:700;color:#0e7a45}
+.quiniela-btn:hover:not(:disabled){background:#dff2e5;border-color:#0e7a45}
+.quiniela-btn.selected{background:#ffd94d;border-color:#d9a400;color:#111;box-shadow:0 0 0 2px rgba(255,217,77,.45)}
+.quiniela-btn.selected .prob{color:#6b5200}
+.quiniela-btn:disabled{opacity:.65;cursor:not-allowed}
+.output-container{background:#0b3d2e;border:1px solid #1b7a4b;border-radius:12px;padding:16px;position:sticky;top:12px}
+.output-container h3{margin:0 0 10px;color:#ffd94d}
+.progress-wrap{background:#06281a;border-radius:999px;height:14px;overflow:hidden}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,#16a34a,#ffd94d);transition:width .25s}
+#progressText{font-weight:700;margin:8px 0 12px;color:#fff}
+#ticket{background:#fff;color:#123524;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+#ticket .ticket-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #d7e5db}
+#ticket .ticket-row:last-child{border-bottom:none}
+#ticket .sign{font-weight:900;background:#e7f4ec;border-radius:6px;min-width:26px;text-align:center}
+#ticket .sign.empty{color:#9db3a5}
+#output{width:100%;height:220px;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.5;padding:10px;border:1px solid #1b7a4b;border-radius:8px;resize:vertical;background:#f7fbf8;color:#123524}
+.button-group{margin-top:12px;display:flex;justify-content:center}
+#copiar{background:#ffd94d;color:#111;border:none;border-radius:9px;padding:13px 20px;font-size:1.05em;font-weight:900;cursor:pointer;width:100%}
+#copiar:disabled{background:#55705f;color:#cfe3d6;cursor:not-allowed}
+#copiar.copied{background:#22c55e;color:#fff}
+.quick-row{display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:14px auto 0}
+.quick-row button{background:#0e5a38;color:#fff;border:1px solid #1b7a4b;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+.quick-row button:hover{background:#128050}
+#resetBtn{background:#7f1d1d;border-color:#991b1b}
+.odds-note{max-width:1180px;margin:10px auto 0;color:#bfe3cd;font-size:12px}
+.popup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:1000}
+.popup-content{background:#fff;color:#123524;padding:28px;border-radius:14px;max-width:450px;text-align:center;margin:16px}
+.popup-content button{background:#0e7a45;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-weight:700;cursor:pointer}
+@media(max-width:900px){.main-container{grid-template-columns:1fr}.output-container{position:static}.header{flex-direction:column;align-items:stretch}}
+@media(max-width:600px){body{padding:10px}h1{font-size:23px}.team-cell{min-width:120px}.quiniela-btn{font-size:16px}.jornada-selector select{min-width:170px;flex:1}}
+</style><div class="header">
+    <h1>
+        Quiniela <span class="tsm">TSM</span>         
+        <svg class="info-icon" viewbox="0 0 24 24" onclick="showPopup()" style="width: 24px; height: 24px;">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
+        </svg>    
+    </h1>
+    
+    <div class="jornada-selector">
+        <label for="jornadaSelect">Jornada:</label>
+        <select id="jornadaSelect"></select>    
+    </div>
+</div><div id="loadingSpinner" class="spinner-container" style="display: none;">
+    <div class="spinner"></div>
+</div>
+ 
+<h2 id="jornadaTitle" class="jornada-title" style="display: none;"></h2><div class="main-container" id="mainContent" style="display: none;">
+    <div id="quiniela"></div>
+         
+    <div class="output-container">
+        <h3>Tu boleto</h3>
+        <div class="progress-wrap"><div id="progressBar"></div></div>
+        <div id="progressText">0/12 pronósticos</div>
+        <div id="ticket"></div>
+        <textarea id="output" readonly=""></textarea>        
+        <div class="button-group">
+            <button id="copiar" disabled>Copiar quiniela para el foro</button>
+        </div>
+    </div>
+</div><div class="quick-row" id="resetBtnContainer">
+    <button id="todoLocalBtn" type="button">Todo local</button>
+    <button id="aleatorioBtn" type="button">Aleatorio</button>
+    <button id="resetBtn" type="button">Limpiar</button>
+</div>
+<p class="odds-note">Probabilidad de victoria orientativa (1/X/2) calculada según posición en la tabla y racha reciente. Solo una ayuda para pronosticar: es la quiniela de TSM.</p><div id="infoPopup" class="popup-overlay" onclick="hidePopup(event)">
+    <div class="popup-content">
+        <p>Una vez que hayas seleccionado los resultados de todos los partidos, copia el texto generado (botón "Copiar quiniela para el foro") y pégalo en el correspondiente tema del foro como mensaje, sin añadir nada más.</p>
+        <button onclick="hidePopup(event)">Entendido</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ==================== VARIABLES GLOBALES ====================
+        const url = 'https://www.tusoccermanager.com/h164-fixturesseason38-html';
+        const shieldsUrl = 'https://www.tusoccermanager.com/h63-teambadgedb-html';
+        let allJornadas = [];
+        let unfinishedJornada = null;
+        let predictions = {};
+        let shields = {};
+        let teamMatches = {};
+
+        // Elementos del DOM
+        const spinner = document.getElementById('loadingSpinner');
+        const mainContent = document.getElementById('mainContent');
+        const jornadaTitle = document.getElementById('jornadaTitle');
+        const quinielaDiv = document.getElementById('quiniela');
+        const resetBtn = document.getElementById('resetBtn');
+        const copiarBtn = document.getElementById('copiar');
+        const outputTextarea = document.getElementById('output');
+        const jornadaSelect = document.getElementById('jornadaSelect');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const ticketDiv = document.getElementById('ticket');
+        const todoLocalBtn = document.getElementById('todoLocalBtn');
+        const aleatorioBtn = document.getElementById('aleatorioBtn');
+
+        // ==================== FUNCIONES AUXILIARES ====================
+        function mapResultToPred(localGoals, awayGoals) {
+            if (localGoals > awayGoals) return '1';
+            if (localGoals < awayGoals) return '2';
+            return 'X';
+        }
+
+        function getMissingPredictions() {
+            if (!unfinishedJornada) return [];
+            return unfinishedJornada.matches
+                .map((match, index) => ({ match, index }))
+                .filter(item => !predictions[item.index] || predictions[item.index] === '')
+                .map(item => `${item.match.home} - ${item.match.away}`);
+        }
+
+        function updateOutput() {
+            if (!unfinishedJornada) {
+                outputTextarea.value = '';
+                progressBar.style.width = '0%';
+                progressText.textContent = '0/12 pronósticos';
+                ticketDiv.innerHTML = '';
+                copiarBtn.disabled = true;
+                return;
+            }
+            let text = `Quiniela Jornada ${unfinishedJornada.number}\n\n`;
+            let anyPrediction = false;
+            let done = 0;
+            let ticket = '';
+            unfinishedJornada.matches.forEach((match, index) => {
+                const pred = predictions[index];
+                if (pred) {
+                    text += `${match.home} - ${match.away} ${pred}\n`;
+                    anyPrediction = true;
+                    done++;
+                }
+                ticket += `<div class="ticket-row"><span>${match.home} - ${match.away}</span><span class="sign${pred ? '' : ' empty'}">${pred || '·'}</span></div>`;
+            });
+            if (!anyPrediction) {
+                text = 'Selecciona algún resultado para generar la quiniela.';
+            }
+            outputTextarea.value = text;
+            progressBar.style.width = (done / unfinishedJornada.matches.length * 100) + '%';
+            progressText.textContent = done + '/' + unfinishedJornada.matches.length + ' pronósticos';
+            ticketDiv.innerHTML = ticket;
+            copiarBtn.disabled = done !== unfinishedJornada.matches.length;
+            copiarBtn.classList.remove('copied');
+            copiarBtn.textContent = 'Copiar quiniela para el foro';
+        }
+
+        // ==================== CÁLCULO DE CLASIFICACIÓN ====================
+        function calcularClasificacion(jornadas, divisionFilter = null) {
+            const equipos = {};
+            jornadas.forEach(j => {
+                j.matches.forEach(m => {
+                    if (divisionFilter && m.division !== divisionFilter) return;
+                    if (m.isPlayed) {
+                        if (!equipos[m.home]) equipos[m.home] = { nombre: m.home, puntos: 0, jugados: 0, gf: 0, gc: 0 };
+                        if (!equipos[m.away]) equipos[m.away] = { nombre: m.away, puntos: 0, jugados: 0, gf: 0, gc: 0 };
+                        
+                        equipos[m.home].jugados++;
+                        equipos[m.home].gf += m.golesLocal;
+                        equipos[m.home].gc += m.golesVisitante;
+                        if (m.golesLocal > m.golesVisitante) equipos[m.home].puntos += 3;
+                        else if (m.golesLocal === m.golesVisitante) equipos[m.home].puntos += 1;
+                        
+                        equipos[m.away].jugados++;
+                        equipos[m.away].gf += m.golesVisitante;
+                        equipos[m.away].gc += m.golesLocal;
+                        if (m.golesVisitante > m.golesLocal) equipos[m.away].puntos += 3;
+                        else if (m.golesLocal === m.golesVisitante) equipos[m.away].puntos += 1;
+                    }
+                });
+            });
+
+            const array = Object.values(equipos);
+            array.sort((a, b) => {
+                if (a.puntos !== b.puntos) return b.puntos - a.puntos;
+                const d1 = a.gf - a.gc;
+                const d2 = b.gf - b.gc;
+                if (d1 !== d2) return d2 - d1;
+                return b.gf - a.gf;
+            });
+            return array;
+        }
+
+        // ==================== CARGA DE ESCUDOS ====================
+        async function cargarEscudos() {
+            try {
+                const response = await fetch(shieldsUrl);
+                if (!response.ok) throw new Error('Error al cargar escudos');
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const items = doc.querySelectorAll('#shields-list li');
+                items.forEach(li => {
+                    const text = li.textContent.trim();
+                    const colonIndex = text.indexOf(':');
+                    if (colonIndex !== -1) {
+                        const team = text.substring(0, colonIndex).trim();
+                        const url = text.substring(colonIndex + 1).trim();
+                        shields[team] = url;
+                    }
+                });
+            } catch (error) {
+                console.warn('No se pudieron cargar los escudos:', error);
+            }
+        }
+
+        // ==================== CONSTRUIR TEAM MATCHES ====================
+        function construirTeamMatches() {
+            teamMatches = {};
+            allJornadas.forEach((jornada, idx) => {
+                const numJornada = idx + 1;
+                jornada.matches.forEach(partido => {
+                    if (!partido.isPlayed) return;
+                    const { home, away, golesLocal, golesVisitante } = partido;
+                    
+                    if (!teamMatches[home]) teamMatches[home] = [];
+                    teamMatches[home].push({
+                        jornada: numJornada,
+                        rival: away,
+                        golesFavor: golesLocal,
+                        golesContra: golesVisitante,
+                        resultado: golesLocal > golesVisitante ? 'V' : golesLocal === golesVisitante ? 'E' : 'D',
+                        tooltip: `J${numJornada}: ${home} ${golesLocal}-${golesVisitante} ${away}`
+                    });
+
+                    if (!teamMatches[away]) teamMatches[away] = [];
+                    teamMatches[away].push({
+                        jornada: numJornada,
+                        rival: home,
+                        golesFavor: golesVisitante,
+                        golesContra: golesLocal,
+                        resultado: golesVisitante > golesLocal ? 'V' : golesVisitante === golesLocal ? 'E' : 'D',
+                        tooltip: `J${numJornada}: ${home} ${golesLocal}-${golesVisitante} ${away}`
+                    });
+                });
+            });
+
+            for (let equipo in teamMatches) {
+                teamMatches[equipo].sort((a, b) => a.jornada - b.jornada);
+            }
+        }
+
+        function getTeamForm(equipo) {
+            const partidos = teamMatches[equipo] || [];
+            const recientes = partidos.slice(-5);
+            const forma = [];
+            for (let i = 0; i < 5; i++) {
+                if (i < recientes.length) {
+                    forma.push(recientes[i]);
+                } else {
+                    forma.push(null);
+                }
+            }
+            return forma;
+        }
+
+        function generarPuntitos(equipo) {
+            const forma = getTeamForm(equipo);
+            let html = '<div class="form-indicator">';
+            forma.forEach(partido => {
+                if (partido) {
+                    let clase = '';
+                    if (partido.resultado === 'V') clase = 'win';
+                    else if (partido.resultado === 'E') clase = 'draw';
+                    else if (partido.resultado === 'D') clase = 'loss';
+                    html += `<span class="form-dot ${clase}" title="${partido.tooltip}"></span>`;
+                } else {
+                    html += `<span class="form-dot empty" title=""></span>`;
+                }
+            });
+            html += '</div>';
+            return html;
+        }
+
+        // ==================== SONIDO ====================
+        function playClickSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.frequency.value = 800;
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } catch (e) {}
+        }
+
+        // ==================== PARSEAR CALENDARIO (mejorado para detectar Primera División correctamente) ====================
+        function parsearCalendario(html) {
+            const lines = html.split('\n').map(l => l.trim()).filter(l => l !== '');
+            const jornadas = [];
+            let currentJornada = null;
+            let currentDivision = '';
+
+            for (let line of lines) {
+                const trimmed = line.trim();
+
+                if (trimmed === '(PRIMERA DIVISIÓN)' || trimmed === '(SEGUNDA DIVISIÓN)' || 
+                    trimmed.includes('(PRIMERA DIVISIÓN)') || trimmed.includes('(SEGUNDA DIVISIÓN)')) {
+                    currentDivision = trimmed.includes('PRIMERA') ? '(PRIMERA DIVISIÓN)' : '(SEGUNDA DIVISIÓN)';
+                    continue;
+                }
+
+                if (trimmed.startsWith('Jornada ')) {
+                    const number = parseInt(trimmed.replace('Jornada ', ''));
+                    currentJornada = {
+                        number: number,
+                        division: currentDivision,
+                        matches: []
+                    };
+                    jornadas.push(currentJornada);
+                    continue;
+                }
+
+                if (currentJornada && trimmed.includes(' - ')) {
+                    let home, away, golesLocal = null, golesVisitante = null, isPlayed = false;
+
+                    const playedMatch = trimmed.match(/^(.+?)\s+(\d+)\s*-\s*(\d+)\s+(.+)$/);
+                    if (playedMatch) {
+                        home = playedMatch[1].trim();
+                        golesLocal = parseInt(playedMatch[2]);
+                        golesVisitante = parseInt(playedMatch[3]);
+                        away = playedMatch[4].trim();
+                        isPlayed = true;
+                    } else {
+                        const parts = trimmed.split(' - ').map(t => t.trim());
+                        if (parts.length === 2) {
+                            home = parts[0];
+                            away = parts[1];
+                            isPlayed = false;
+                        }
+                    }
+
+                    if (home && away) {
+                        currentJornada.matches.push({
+                            home,
+                            away,
+                            result: '',
+                            isPlayed: isPlayed,
+                            golesLocal: golesLocal,
+                            golesVisitante: golesVisitante
+                        });
+                    }
+                }
+            }
+
+            const jornadaMap = new Map();
+            jornadas.forEach(j => {
+                if (!jornadaMap.has(j.number)) {
+                    jornadaMap.set(j.number, {
+                        number: j.number,
+                        matches: []
+                    });
+                }
+                const matchesWithDiv = j.matches.map(m => ({
+                    ...m,
+                    division: j.division || '(PRIMERA DIVISIÓN)'
+                }));
+                jornadaMap.get(j.number).matches.push(...matchesWithDiv);
+            });
+
+            return Array.from(jornadaMap.values());
+        }
+
+        // ==================== DETECTAR JORNADA ACTUAL ====================
+        function detectarJornadaActual() {
+            return allJornadas.find(j => 
+                j.matches.length > 0 && 
+                j.matches.every(m => !m.isPlayed)
+            ) || allJornadas[allJornadas.length - 1];
+        }
+
+        function puntosRacha(equipo) {
+            return getTeamForm(equipo).reduce((acc, partido) => {
+                if (!partido) return acc;
+                return acc + (partido.resultado === 'V' ? 3 : partido.resultado === 'E' ? 1 : 0);
+            }, 0);
+        }
+
+        function probabilidadVictoria(match, posLocal, posAway) {
+            const pl = posLocal || 6, pa = posAway || 6;
+            const diffPos = (pa - pl) * 0.022;
+            const diffRacha = (puntosRacha(match.home) - puntosRacha(match.away)) * 0.008;
+            const ventaja = diffPos + diffRacha + 0.07; // factor campo
+            let p1 = Math.min(0.68, Math.max(0.16, 0.40 + ventaja));
+            let p2 = Math.min(0.68, Math.max(0.14, 0.40 - ventaja));
+            let px = Math.max(0.14, 1 - p1 - p2);
+            const total = p1 + px + p2;
+            let r1 = Math.round(p1 / total * 100);
+            let rx = Math.round(px / total * 100);
+            let r2 = 100 - r1 - rx;
+            return [r1 + '%', rx + '%', r2 + '%'];
+        }
+
+        // ==================== RENDERIZADO DE JORNADA ====================
+        function renderJornada(jornada, isUnfinished) {
+            if (!jornada) return;
+
+            jornadaTitle.textContent = `Jornada ${jornada.number} - Primera y Segunda División`;
+            jornadaTitle.style.display = 'block';
+
+            const selectedIndex = allJornadas.findIndex(j => j.number === jornada.number);
+            const jornadasHastaActual = allJornadas.slice(0, selectedIndex);
+
+            const posMapPrimera = {};
+            const posMapSegunda = {};
+            const clasifPrimera = calcularClasificacion(jornadasHastaActual, '(PRIMERA DIVISIÓN)');
+            const clasifSegunda = calcularClasificacion(jornadasHastaActual, '(SEGUNDA DIVISIÓN)');
+
+            clasifPrimera.forEach((eq, pos) => posMapPrimera[eq.nombre] = pos + 1);
+            clasifSegunda.forEach((eq, pos) => posMapSegunda[eq.nombre] = pos + 1);
+
+            let html = '';
+
+            jornada.matches.forEach((match, index) => {
+                let selectedValue = predictions[index] || '';
+
+                if (!isUnfinished && match.isPlayed) {
+                    selectedValue = mapResultToPred(match.golesLocal, match.golesVisitante);
+                }
+
+                const btn1Class = selectedValue === '1' ? 'selected' : '';
+                const btnXClass = selectedValue === 'X' ? 'selected' : '';
+                const btn2Class = selectedValue === '2' ? 'selected' : '';
+                const disabledAttr = isUnfinished ? '' : 'disabled';
+
+                const localShield = shields[match.home] ? `<img class="team-shield" src="${shields[match.home]}" alt="${match.home}">` : '';
+                const awayShield = shields[match.away] ? `<img class="team-shield" src="${shields[match.away]}" alt="${match.away}">` : '';
+
+                const localForm = generarPuntitos(match.home);
+                const awayForm = generarPuntitos(match.away);
+
+                const posMapForThisMatch = match.division === '(PRIMERA DIVISIÓN)' ? posMapPrimera : posMapSegunda;
+                const posLocal = posMapForThisMatch[match.home] ? `Pos. ${posMapForThisMatch[match.home]}º` : '';
+                const posAway = posMapForThisMatch[match.away] ? `Pos. ${posMapForThisMatch[match.away]}º` : '';
+
+                html += `<div class="match-card" data-match-index="${index}">`;
+                html += `<div class="match-teams"><div class="team-local team-cell">
+                            <div class="team-row">
+                                ${localShield}
+                                <span class="team-name">${match.home}</span>
+                                ${posLocal ? `<span class="team-position">${posLocal}</span>` : ''}
+                            </div>
+                            ${localForm}
+                        </div>`;
+                html += `<div class="vs-cell">vs</div>`;
+                html += `<div class="team-visitante team-cell">
+                            <div class="team-row">
+                                <span class="team-name">${match.away}</span>
+                                ${awayShield}
+                                ${posAway ? `<span class="team-position">${posAway}</span>` : ''}
+                            </div>
+                            ${awayForm}
+                        </div></div>`;
+                const prob = probabilidadVictoria(match, posMapForThisMatch[match.home], posMapForThisMatch[match.away]);
+                html += `<div class="quiniela-buttons">
+                        <button class="quiniela-btn ${btn1Class}" data-value="1" ${disabledAttr}>1<span class="prob" title="Probabilidad de victoria local">${prob[0]}</span></button>
+                        <button class="quiniela-btn ${btnXClass}" data-value="X" ${disabledAttr}>X<span class="prob" title="Probabilidad de empate">${prob[1]}</span></button>
+                        <button class="quiniela-btn ${btn2Class}" data-value="2" ${disabledAttr}>2<span class="prob" title="Probabilidad de victoria visitante">${prob[2]}</span></button>
+                    </div>`;
+                html += `</div>`;
+            });
+
+            html += '';
+            quinielaDiv.innerHTML = html;
+
+            if (isUnfinished) {
+                document.querySelectorAll('#quiniela .match-card[data-match-index]').forEach(tr => {
+                    const matchIndex = parseInt(tr.dataset.matchIndex);
+                    const buttons = tr.querySelectorAll('.quiniela-btn');
+
+                    buttons.forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            playClickSound();
+                            buttons.forEach(b => b.classList.remove('selected'));
+                            this.classList.add('selected');
+                            predictions[matchIndex] = this.dataset.value;
+                            updateOutput();
+                        });
+                    });
+                });
+            }
+        }
+
+        // ==================== RESET ====================
+        function resetPredictions() {
+            predictions = {};
+            const selectedIdx = parseInt(jornadaSelect.value);
+            const jornada = allJornadas[selectedIdx];
+            const isUnfinished = (unfinishedJornada && jornada.number === unfinishedJornada.number);
+            if (isUnfinished) {
+                document.querySelectorAll('#quiniela .quiniela-btn').forEach(btn => btn.classList.remove('selected'));
+                updateOutput();
+            }
+        }
+
+        // ==================== CARGA DE DATOS ====================
+        async function cargarDatos() {
+            let html = '';
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                html = await response.text();
+            } catch (error) {
+                console.error('Error al cargar el calendario:', error);
+                throw error;
+            }
+
+            allJornadas = parsearCalendario(html);
+            construirTeamMatches();
+
+            unfinishedJornada = detectarJornadaActual();
+
+            jornadaSelect.innerHTML = '';
+            allJornadas.forEach((j, idx) => {
+                const option = document.createElement('option');
+                option.value = idx;
+                let text = `Jornada ${j.number}`;
+                if (unfinishedJornada && j.number === unfinishedJornada.number) {
+                    text += ' (actual)';
+                }
+                option.textContent = text;
+                if (unfinishedJornada && j.number === unfinishedJornada.number) {
+                    option.selected = true;
+                }
+                jornadaSelect.appendChild(option);
+            });
+
+            const selectedIndex = parseInt(jornadaSelect.value);
+            const selectedJornada = allJornadas[selectedIndex];
+            const isSelectedUnfinished = (unfinishedJornada && selectedJornada.number === unfinishedJornada.number);
+            renderJornada(selectedJornada, isSelectedUnfinished);
+            updateOutput();
+        }
+
+        // ==================== FUNCIONES DEL POP-UP ====================
+        window.showPopup = function() {
+            document.getElementById('infoPopup').style.display = 'flex';
+        };
+        window.hidePopup = function(event) {
+            if (event.target === document.getElementById('infoPopup') || event.target.tagName === 'BUTTON') {
+                document.getElementById('infoPopup').style.display = 'none';
+            }
+        };
+
+        // ==================== EVENTOS ====================
+        jornadaSelect.addEventListener('change', function() {
+            const idx = parseInt(this.value);
+            const jornada = allJornadas[idx];
+            const isUnfinished = (unfinishedJornada && jornada.number === unfinishedJornada.number);
+            renderJornada(jornada, isUnfinished);
+            updateOutput();
+        });
+
+        resetBtn.addEventListener('click', resetPredictions);
+
+        function aplicarSeleccion(fn) {
+            if (!unfinishedJornada) return;
+            const idx = parseInt(jornadaSelect.value);
+            if (!allJornadas[idx] || allJornadas[idx].number !== unfinishedJornada.number) return;
+            unfinishedJornada.matches.forEach((match, index) => { predictions[index] = fn(index); });
+            document.querySelectorAll('#quiniela .match-card[data-match-index]').forEach(card => {
+                const i = parseInt(card.dataset.matchIndex);
+                card.querySelectorAll('.quiniela-btn').forEach(b => b.classList.toggle('selected', b.dataset.value === predictions[i]));
+            });
+            updateOutput();
+        }
+        todoLocalBtn.addEventListener('click', () => aplicarSeleccion(() => '1'));
+        aleatorioBtn.addEventListener('click', () => aplicarSeleccion(() => ['1','X','2'][Math.floor(Math.random()*3)]));
+
+        copiarBtn.addEventListener('click', async function() {
+            if (unfinishedJornada) {
+                const missing = getMissingPredictions();
+                if (missing.length > 0) {
+                    let message = 'Faltan por completar los siguientes partidos:\n\n';
+                    message += missing.join('\n');
+                    alert(message);
+                    return;
+                }
+            }
+            try {
+                await navigator.clipboard.writeText(outputTextarea.value);
+                copiarBtn.classList.add('copied');
+                copiarBtn.textContent = '✓ ¡Copiada! Pégala en el foro';
+            } catch (err) {
+                alert('Error al copiar: ' + err);
+            }
+        });
+
+        // ==================== INICIO ====================
+        async function init() {
+            spinner.style.display = 'flex';
+            mainContent.style.display = 'none';
+            jornadaTitle.style.display = 'none';
+
+            try {
+                await cargarEscudos();
+                await cargarDatos();
+                mainContent.style.display = 'grid';
+                spinner.style.display = 'none';
+            } catch (error) {
+                console.error('Error:', error);
+                quinielaDiv.innerHTML = '<p style="color:red">Error al cargar el calendario. Intenta más tarde.</p>';
+                spinner.style.display = 'none';
+                mainContent.style.display = 'block';
+            }
+        }
+
+        init();
+    })();
+</script>
