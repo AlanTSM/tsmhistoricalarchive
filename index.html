@@ -1,11 +1,1832 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TSM Historical Archive</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Archivo Histórico de TSM</title>
+<style>
+:root{--bg:#0b1220;--card:#121a2b;--card2:#18223a;--line:#24304d;--tx:#e8edf7;--mut:#93a0bb;--a:#3b82f6;--b:#f43f5e;--d:#a3a3a3;--acc:#22d3ee;--gold:#f5c542;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{padding:20px 16px 4px;text-align:center}
+h1{margin:0;font-size:1.7rem;letter-spacing:.02em}
+.sub{color:var(--mut);margin:4px 0 0;font-size:.92rem}
+main{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.tab{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-pressed="true"]{background:linear-gradient(135deg,var(--a),var(--acc));color:#04121f;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+.card h2{margin:0 0 10px;font-size:1.15rem}
+.card h3{margin:14px 0 8px;font-size:1rem;color:var(--acc)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mut);flex:1 1 160px}
+select,input[type="search"],input[type="text"]{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;width:100%}
+button.act{background:linear-gradient(135deg,var(--a),var(--acc));color:#04121f;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
+tr.champ td{background:rgba(245,197,66,.08)}
+.badge{width:22px;height:22px;object-fit:contain;vertical-align:-6px;margin-right:7px}
+.mut{color:var(--mut)} .small{font-size:.85rem}
+.scroll{overflow-x:auto}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem}
+.pill b{color:var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}h1{font-size:1.4rem}th,td{padding:6px 5px}}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:10px 0}
+.vs .team{font-weight:700;font-size:1.05rem}
+.vs .big{width:64px;height:64px;object-fit:contain}
+.scorebar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:10px 0;font-size:.82rem;font-weight:700}
+.scorebar div{display:flex;align-items:center;justify-content:center;min-width:0;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.75rem;color:var(--mut);margin-left:6px}
+.err{color:#fda4af}.loading{color:var(--mut);padding:18px;text-align:center}
+details{margin:10px 0}summary{cursor:pointer;color:var(--acc);font-weight:600}
+footer{color:var(--mut);text-align:center;font-size:.82rem;padding:10px}
+.clickable{cursor:pointer;color:var(--acc)} .clickable:hover{text-decoration:underline}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mini button{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;cursor:pointer}
+.mini button[aria-pressed="true"]{background:linear-gradient(135deg,var(--a),var(--acc));color:#04121f;font-weight:700;border-color:transparent}
+.chk{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--mut)}
+.scrollbox{max-height:420px;overflow:auto}
+.cmpbar{height:18px;border-radius:6px;background:var(--card2);overflow:hidden;display:flex;margin:4px 0 10px}
+.cmpbar div{height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mut)}
+svg.chart{width:100%;height:auto;display:block}
+input[type=range]{width:100%}
+/* ---------- Navegación con menús desplegables ---------- */
+.mainnav{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:8px;margin:14px 0 4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nav-panel{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.nav-group{position:relative}
+.nav-head{display:flex;gap:0}
+.nav-head .tab{border-radius:999px 0 0 999px;border-right:0}
+.nav-head .chev{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:0 999px 999px 0;padding:10px 13px;font:inherit;cursor:pointer;line-height:1}
+.nav-head .chev:hover{color:var(--acc)}
+.nav-group.active .chev{background:linear-gradient(135deg,var(--acc),var(--a));color:#04121f;border-color:transparent}
+.dropdown{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);min-width:270px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:2px}
+.dropdown[hidden]{display:none}
+.dropdown button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:transparent;color:var(--tx);border:0;border-radius:10px;padding:9px 12px;font:inherit;text-align:left;cursor:pointer;width:100%}
+.dropdown button small{color:var(--mut);font-size:.78rem}
+.dropdown button:hover{background:rgba(59,130,246,.16)}
+.dropdown button[aria-current="true"]{background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(34,211,238,.25));box-shadow:inset 3px 0 0 var(--acc)}
+.dropdown button[aria-current="true"] small{color:#c7d6ee}
+.burger{display:none;width:100%;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.burger .where{float:right;color:var(--acc);font-weight:600;font-size:.88rem}
+.crumb{color:var(--mut);font-size:.88rem;text-align:center;margin:8px 0 0}
+.crumb b{color:var(--acc)}
+.card[hidden]{display:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(max-width:720px){
+ .burger{display:block}
+ .nav-panel{display:none;flex-direction:column;align-items:stretch;margin-top:8px}
+ .nav-panel.open{display:flex}
+ .nav-head .tab{flex:1;text-align:left;padding:13px 16px}
+ .nav-head .chev{padding:13px 18px}
+ .dropdown{position:static;transform:none;min-width:0;box-shadow:none;margin:6px 0 2px;background:var(--card)}
+ .dropdown button{padding:12px}
+}
+
+
+/* ---------- Controles: scrollbars, buscadores, selectores, rangos ---------- */
+:root{color-scheme:dark}
+html{scrollbar-width:thin;scrollbar-color:#2b4a7a #0b1220}
+*{scrollbar-width:thin;scrollbar-color:#2b4a7a transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(18,26,43,.65);border-radius:999px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2b4a7a,#1d3a63);border-radius:999px;border:2px solid #0b1220}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--acc),var(--a))}
+::-webkit-scrollbar-corner{background:transparent}
+.scrollbox,.scroll{scrollbar-gutter:stable}
+.scrollbox::-webkit-scrollbar,.scroll::-webkit-scrollbar{width:9px;height:9px}
+.scrollbox::-webkit-scrollbar-track,.scroll::-webkit-scrollbar-track{background:rgba(11,18,32,.55)}
+select,input[type="search"],input[type="text"],input[type="number"]{
+ background:linear-gradient(180deg,#1a2742,#141f36);color:var(--tx);
+ border:1px solid #2b3d63;border-radius:12px;padding:11px 14px;font:inherit;width:100%;
+ min-height:46px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 8px rgba(0,0,0,.25);
+ transition:border-color .18s,box-shadow .18s,background .18s;outline:none}
+select:hover,input[type="search"]:hover,input[type="text"]:hover,input[type="number"]:hover{border-color:#3b5a8f}
+select:focus,input[type="search"]:focus,input[type="text"]:focus,input[type="number"]:focus{
+ border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.22),0 0 18px rgba(34,211,238,.18),inset 0 1px 0 rgba(255,255,255,.06)}
+::placeholder{color:#7d8fb3;opacity:1}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E"),linear-gradient(180deg,#1a2742,#141f36);
+ background-repeat:no-repeat;background-position:right 14px center,0 0;background-size:14px,100%}
+select option{background:#141f36;color:var(--tx)}
+input[type="number"]{appearance:textfield;-moz-appearance:textfield}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.field{position:relative;display:block;width:100%}
+.field .lupa{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#5f7cab;pointer-events:none;transition:color .18s}
+.field:focus-within .lupa{color:var(--acc)}
+.field input{padding-left:40px;padding-right:38px}
+.field .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:999px;
+ background:rgba(59,130,246,.16);color:#bcd2f2;font:inherit;font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center}
+.field .clear:hover{background:rgba(244,63,94,.28);color:#fff}
+.field.has-value .clear{display:flex}
+/* ---------- Sugerencias propias en tiempo real (sin datalist del navegador) ---------- */
+.sugwrap{position:relative;display:block;width:100%}
+.suggest{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 5px);max-height:min(52vh,340px);overflow:auto;
+ background:linear-gradient(180deg,#16223d,#101a30);border:1px solid #2e4470;border-radius:12px;
+ box-shadow:0 16px 38px rgba(0,0,0,.55),0 0 0 1px rgba(34,211,238,.08);display:none;padding:5px}
+.suggest.open{display:block}
+.sug-opt{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--tx);font-size:.95rem;line-height:1.25}
+.sug-opt .badge{margin:0;flex:none}
+.sug-opt .sug-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug-opt .sug-meta{flex:none;color:#8fb6d9;font-size:.8rem;font-weight:700;background:rgba(59,130,246,.16);
+ border:1px solid rgba(96,165,250,.35);border-radius:999px;padding:1px 8px}
+.sug-opt.hl,.sug-opt:hover{background:linear-gradient(90deg,rgba(59,130,246,.32),rgba(34,211,238,.18));color:#fff}
+.sug-opt mark{background:transparent;color:var(--acc);font-weight:800}
+.sug-empty{padding:10px;color:var(--mut);font-size:.92rem}
+/* ---------- Iconos de trofeo por competición (SVG propio) ---------- */
+.trophy{width:27px;height:27px;vertical-align:-8px;margin-right:7px;flex:none}
+.ficha-comp{display:inline-flex;align-items:center;gap:2px}
+
+.controls label{font-weight:600;letter-spacing:.01em}
+button.act,button.ghost{min-height:46px;border-radius:12px;transition:filter .15s,transform .1s,border-color .15s}
+button.act:hover,button.ghost:hover{filter:brightness(1.14)}
+button.act:active,button.ghost:active{transform:translateY(1px)}
+button.ghost:hover{border-color:#3b5a8f}
+input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:6px;flex:none;cursor:pointer;
+ background:linear-gradient(180deg,#1a2742,#141f36);border:1px solid #2b3d63;position:relative;transition:background .15s,border-color .15s;margin:0}
+input[type="checkbox"]:hover{border-color:#3b5a8f}
+input[type="checkbox"]:checked{background:linear-gradient(135deg,var(--a),var(--acc));border-color:transparent}
+input[type="checkbox"]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#04121f;font-weight:800;font-size:14px}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer;margin:0}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--acc));box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:999px;
+ background:radial-gradient(circle at 35% 30%,#fff,#bfe9ff 45%,var(--acc));border:2px solid #0b1220;box-shadow:0 0 0 3px rgba(34,211,238,.35),0 4px 12px rgba(0,0,0,.5);transition:box-shadow .15s}
+input[type="range"]::-webkit-slider-thumb:hover{box-shadow:0 0 0 5px rgba(34,211,238,.45),0 4px 14px rgba(0,0,0,.55)}
+input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:linear-gradient(90deg,var(--a),var(--acc))}
+input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#fff,#bfe9ff 45%,var(--acc));border:2px solid #0b1220;box-shadow:0 0 0 3px rgba(34,211,238,.35)}
+/* ---------- Evolución con Play: carrera de barras ---------- */
+.evo-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 2px}
+.evo-counter{font-size:1.55rem;font-weight:800;letter-spacing:.01em}
+.evo-counter .of{color:var(--mut);font-size:1rem;font-weight:600}
+.evo-season{color:var(--acc);font-weight:700}
+.evo-champ{color:var(--mut);font-size:.92rem}
+.evo-champ b{color:var(--gold)}
+.evo-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.evo-play{min-width:150px;font-size:1.02rem;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.evo-speeds{display:flex;gap:6px}
+.evo-speeds button{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit;font-size:.88rem;cursor:pointer;min-height:42px}
+.evo-speeds button[aria-pressed="true"]{background:linear-gradient(135deg,var(--a),var(--acc));color:#04121f;font-weight:700;border-color:transparent}
+.evo-timeline{flex:1 1 220px;min-width:180px}
+.race{position:relative;margin:10px 0 4px}
+.race-row{position:absolute;left:0;right:0;height:38px;display:flex;align-items:center;gap:9px;transition:transform .5s cubic-bezier(.22,.9,.28,1),opacity .35s;will-change:transform}
+.race-pos{width:26px;text-align:center;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.race-row.first .race-pos{color:var(--gold)}
+.race-name{width:172px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:.93rem}
+.race-track{flex:1;height:24px;background:rgba(24,34,58,.75);border:1px solid rgba(43,61,99,.6);border-radius:8px;overflow:hidden;display:flex;min-width:60px}
+.race-bar{height:100%;border-radius:7px 0 0 7px;transition:width .5s cubic-bezier(.22,.9,.28,1);min-width:0}
+.race-run{height:100%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 5px,rgba(255,255,255,.08) 5px 10px);transition:width .5s cubic-bezier(.22,.9,.28,1);min-width:0}
+.race-num{width:74px;flex:none;font-variant-numeric:tabular-nums;font-weight:800}
+.race-num small{color:var(--mut);font-weight:600}
+.race-empty{color:var(--mut);padding:22px 6px;text-align:center}
+@media(max-width:640px){.race-name{width:104px;font-size:.85rem}.race-num{width:56px;font-size:.88rem}.evo-counter{font-size:1.3rem}.evo-play{min-width:128px}}
+@media(prefers-reduced-motion:reduce){.race-row,.race-bar,.race-run{transition:none}}
+
+
+/* ---------- Portada, buscador global, nombres clicables, cara a cara ---------- */
+.global-search{max-width:520px;margin:14px auto 2px;text-align:left}
+.controls label.narrow{flex:0 0 92px}
+.controls label.narrow input{text-align:center;padding-left:8px;padding-right:8px}
+.entity-link{cursor:pointer}
+.entity-link:hover{text-decoration:underline;color:var(--acc)}
+svg text.entity-link:hover{fill:var(--acc);text-decoration:underline}
+.cara-extra{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+@media(max-width:640px){.cara-extra{grid-template-columns:1fr}}
+.cara-extra .panel{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cara-extra h3{margin:0 0 8px}
+.last5{list-style:none;margin:0;padding:0}
+.last5 li{padding:6px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.last5 li:last-child{border-bottom:0}
+.streak{font-size:1.02rem}
+
+/* ---------- Datos generales, banderas, enlaces a competición y Quiz ---------- */
+.flag{width:24px;height:16px;object-fit:cover;vertical-align:-3px;margin-right:8px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.comp-link{cursor:pointer;color:var(--acc)} .comp-link:hover{text-decoration:underline}
+.datos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0}
+.dato{background:linear-gradient(160deg,var(--card2),#101a30);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center}
+.dato .num{font-size:2rem;font-weight:800;letter-spacing:.01em;color:#fff;font-variant-numeric:tabular-nums}
+.dato .lbl{color:var(--mut);font-size:.86rem;margin-top:2px}
+.dato .ico{font-size:1.3rem}
+.quiz-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:8px 0}
+.quiz-meta{display:flex;gap:8px;flex-wrap:wrap}
+.quiz-bar{height:10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:8px 0 14px}
+.quiz-bar div{height:100%;background:linear-gradient(90deg,var(--a),var(--acc));transition:width .35s}
+.quiz-q{font-size:1.18rem;font-weight:700;margin:10px 0 14px;line-height:1.35}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.quiz-opts{grid-template-columns:1fr}}
+.quiz-opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card2);color:var(--tx);
+ border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;cursor:pointer;min-height:52px}
+.quiz-opt:hover:not(:disabled){border-color:var(--acc)}
+.quiz-opt .key{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(59,130,246,.2);color:var(--acc);
+ display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.quiz-opt:disabled{cursor:default;opacity:.92}
+.quiz-opt.ok{border-color:#34d399;background:rgba(52,211,153,.16)}
+.quiz-opt.ko{border-color:#f43f5e;background:rgba(244,63,94,.16)}
+.quiz-feed{margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.quiz-timer{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.quiz-final{text-align:center;padding:10px 0}
+.quiz-final .big{font-size:2.4rem;font-weight:800}
+.racha .num{font-size:1.7rem}
+.racha .team{font-weight:800;font-size:1.02rem;margin-top:2px}
+.racha .ctx{color:var(--mut);font-size:.82rem;margin-top:4px;line-height:1.35}
+</style>
 </head>
 <body>
-  <p>En construcción.</p>
+<header>
+<h1>Archivo Histórico de TSM</h1>
+<p class="sub">Palmarés, clasificaciones históricas y cara a cara de TuSoccerManager en una sola página.</p>
+<div class="global-search"><input type="text" id="global-q" placeholder="Buscar equipo o mánager en todo el Archivo…" autocomplete="off" aria-label="Buscador global de equipo o mánager"></div>
+</header>
+<main>
+<nav class="mainnav" aria-label="Secciones del Archivo Histórico">
+<button class="burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="nav-panel">☰ Menú<span class="where" id="nav-where"></span></button>
+<div class="nav-panel" id="nav-panel">
+<div class="nav-group" data-group="portada">
+<div class="nav-head"><button class="tab" data-sec="portada" aria-pressed="true">Portada</button><button class="chev" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Secciones de Portada">▾</button></div>
+<div class="dropdown" role="menu" aria-label="Secciones de Portada" hidden>
+<button type="button" role="menuitem" data-go="portada/temporada">Temporada a temporada<small>Campeones de cada temporada</small></button></div>
+</div>
+<div class="nav-group" data-group="palmares">
+<div class="nav-head"><button class="tab" data-sec="palmares" aria-pressed="false">Palmarés</button><button class="chev" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Secciones de Palmarés">▾</button></div>
+<div class="dropdown" role="menu" aria-label="Secciones de Palmarés" hidden>
+<button type="button" role="menuitem" data-go="palmares/competicion">Por competición<small>Campeón y subcampeón temporada a temporada</small></button><button type="button" role="menuitem" data-go="palmares/rankings-competicion">Rankings de la competición<small>Equipos, mánagers, países y gráficas</small></button><button type="button" role="menuitem" data-go="palmares/rankings-globales">Rankings globales<small>Clubes, mánagers y selecciones</small></button><button type="button" role="menuitem" data-go="palmares/ficha">Ficha de equipo o mánager<small>Títulos, récords, premios y gráficas</small></button><button type="button" role="menuitem" data-go="palmares/comparador">Comparador<small>Dos entidades frente a frente</small></button><button type="button" role="menuitem" data-go="palmares/sabias">¿Sabías que…?<small>Curiosidades del archivo</small></button><button type="button" role="menuitem" data-go="palmares/laureados">Más laureados<small>Club y mánager con más títulos</small></button><button type="button" role="menuitem" data-go="palmares/del-ano">Equipo y mánager del año<small>Premios anuales y períodos</small></button><button type="button" role="menuitem" data-go="palmares/datos">Datos generales<small>Temporadas, partidos, goles y títulos</small></button></div>
+</div>
+<div class="nav-group" data-group="clasificaciones">
+<div class="nav-head"><button class="tab" data-sec="clasificaciones" aria-pressed="false">Clasificaciones históricas</button><button class="chev" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Secciones de Clasificaciones históricas">▾</button></div>
+<div class="dropdown" role="menu" aria-label="Secciones de Clasificaciones históricas" hidden>
+<button type="button" role="menuitem" data-go="clasificaciones/clasificacion">Clasificación histórica<small>Tabla de liga por temporada</small></button><button type="button" role="menuitem" data-go="clasificaciones/historial">Historial de un equipo<small>Todas sus clasificaciones de liga</small></button></div>
+</div>
+<div class="nav-group" data-group="cara">
+<div class="nav-head"><button class="tab" data-sec="cara" aria-pressed="false">Cara a cara</button><button class="chev" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Secciones de Cara a cara">▾</button></div>
+<div class="dropdown" role="menu" aria-label="Secciones de Cara a cara" hidden>
+<button type="button" role="menuitem" data-go="cara/enfrentamiento">Enfrentamiento<small>Historial entre dos equipos</small></button></div>
+</div>
+<div class="nav-group" data-group="quiz">
+<div class="nav-head"><button class="tab" data-sec="quiz" aria-pressed="false">Quiz</button><button class="chev" type="button" aria-expanded="false" aria-haspopup="true" aria-label="Secciones de Quiz">▾</button></div>
+<div class="dropdown" role="menu" aria-label="Secciones de Quiz" hidden>
+<button type="button" role="menuitem" data-go="quiz/jugar">Jugar al quiz<small>Pon a prueba tu memoria de TSM</small></button></div>
+</div>
+</div>
+</nav>
+<p class="crumb" id="crumb" aria-live="polite"></p>
+
+<section id="sec-portada">
+<div class="card" data-sub="temporada"><h2>Temporada a temporada</h2>
+<div class="controls">
+<label class="narrow">Temporada<input type="number" id="pal-season-num" min="1" value="37"></label>
+<button class="ghost" id="pal-season-prev" type="button">← Anterior</button>
+<button class="ghost" id="pal-season-next" type="button">Siguiente →</button>
+</div>
+<div id="pal-season-out" class="loading">…</div></div>
+</section>
+
+<section id="sec-palmares" hidden>
+<div class="card" data-sub="competicion">
+<h2>Palmarés por competición</h2>
+<div class="controls">
+<label>Competición<select id="pal-comp"></select></label>
+<label>Buscar equipo o mánager<input type="search" id="pal-q" placeholder="Ej.: Liverpool, @Alan…"></label>
+</div>
+<div id="pal-out" class="loading">Cargando palmarés…</div>
+</div>
+
+<div class="card" data-sub="rankings-competicion"><h2>Rankings de la competición</h2>
+<div class="controls"><label>Competición<select id="pal-crank-comp"></select></label></div>
+<div class="mini" id="pal-crank-tabs">
+<button data-m="teams" aria-pressed="true">Equipos</button><button data-m="mgrs" aria-pressed="false">Mánagers</button><button data-m="countries" aria-pressed="false">Países</button>
+</div>
+<div class="controls">
+<label>Desde temporada<input type="number" id="pal-crank-from" min="1" placeholder="Primera"></label>
+<label>Hasta temporada<input type="number" id="pal-crank-to" min="1" placeholder="Última"></label>
+<button class="ghost" id="pal-invert" type="button">Invertir orden</button>
+</div>
+<div class="mini" id="pal-chart-btns">
+<button data-c="bars">Gráfica de barras</button><button data-c="donut">Gráfica circular</button><button data-c="evo">▶ Evolución con Play</button>
+</div>
+<div id="pal-crank-out" class="loading">…</div>
+<div id="pal-chart-out"></div>
+</div>
+
+<div class="card" data-sub="rankings-globales"><h2>Rankings globales</h2>
+<div class="mini" id="pal-grank-tabs">
+<button data-m="clubs" aria-pressed="true">Clubes</button><button data-m="mgrs" aria-pressed="false">Mánagers</button><button data-m="sels" aria-pressed="false">Selecciones</button>
+</div>
+<div class="controls">
+<label>Buscar<input type="search" id="pal-grank-q" placeholder="Buscar en el ranking…"></label>
+<label>Temporadas<select id="pal-grank-limit"><option value="0">Todas las temp.</option><option value="3">Últimas 3 temp.</option><option value="5">Últimas 5 temp.</option><option value="10">Últimas 10 temp.</option></select></label>
+<label>País<select id="pal-grank-country"><option value="">Todos</option></select></label>
+</div>
+<div class="pills">
+<label class="chk"><input type="checkbox" id="pal-excl-filiales"> Excluir filiales</label>
+<label class="chk"><input type="checkbox" id="pal-excl-femeninas"> Excluir femeninas</label>
+</div>
+<div id="pal-grank-out" class="loading">…</div>
+</div>
+
+<div class="card" data-sub="ficha"><h2>Ficha de equipo o mánager</h2>
+<div class="controls">
+<label>Equipo o mánager<input type="text" id="pal-entity" placeholder="Ej.: Liverpool, VictorPro…" autocomplete="off"></label>
+<button class="act" id="pal-entity-btn" type="button">Ver ficha</button>
+<button class="ghost" id="pal-copy" type="button">Copiar logros</button>
+</div>
+<div id="pal-entity-out"><p class="mut small">Títulos, subcampeonatos, récords, premios, último título, participaciones y gráficas de cualquier equipo, selección o mánager. También puedes pulsar un nombre en los rankings.</p></div>
+</div>
+
+<div class="card" data-sub="comparador"><h2>Comparar equipos / mánagers</h2>
+<div class="controls">
+<label>Entidad 1<input type="text" id="pal-cmp-a" placeholder="Equipo o mánager 1" autocomplete="off"></label>
+<label>Entidad 2<input type="text" id="pal-cmp-b" placeholder="Equipo o mánager 2" autocomplete="off"></label>
+</div>
+<div class="mini">
+<button id="pal-cmp-btn">Comparar</button><button id="pal-cmp-random">Aleatorio</button><button id="pal-cmp-reset">Reiniciar</button>
+<label class="chk"><input type="checkbox" id="pal-cmp-highlight"> Resaltar el mayor</label>
+</div>
+<div id="pal-cmp-out"><p class="mut small">Elige dos entidades para comparar títulos y subcampeonatos, con detalle por competición.</p></div>
+</div>
+
+<div class="card" data-sub="sabias"><h2>¿Sabías que…?</h2><div id="pal-sabias" class="loading">…</div></div>
+<div class="grid2">
+<div class="card" data-sub="laureados"><h2>Club / selección más laureado</h2><div id="pal-rank-teams" class="loading">…</div></div>
+<div class="card" data-sub="laureados"><h2>Mánager más laureado</h2><div id="pal-rank-mgrs" class="loading">…</div></div>
+</div>
+<div class="card" data-sub="datos"><h2>Datos generales de TSM</h2>
+<div id="pal-datos" class="loading">Calculando desde las bases históricas…</div></div>
+<div class="card" data-sub="del-ano"><h2>Equipo y mánager del año</h2><div id="pal-year" class="loading">…</div>
+<details><summary>Período de cada temporada</summary><div id="pal-periods" class="small mut">…</div><h3>Temporadas iniciadas tras un reset</h3><div id="pal-reset" class="pills"></div></details></div>
+</section>
+
+<section id="sec-clasificaciones" hidden>
+<div class="card" data-sub="clasificacion">
+<h2>Clasificación histórica</h2>
+<div class="controls">
+<label>Temporada<select id="cla-season"></select></label>
+<label>Competición<select id="cla-league"></select></label>
+</div>
+<div id="cla-out" class="loading">Cargando clasificaciones…</div>
+</div>
+<div class="card" data-sub="historial">
+<h2>Historial de un equipo en liga</h2>
+<div class="controls">
+<label>Equipo<input type="text" id="cla-team" placeholder="Escribe un equipo…" autocomplete="off"></label>
+<button class="act" id="cla-team-btn" type="button">Ver historial</button>
+</div>
+<div id="cla-team-out"><p class="mut small">Elige un equipo para ver todas sus clasificaciones de liga temporada a temporada.</p></div>
+</div>
+</section>
+
+<section id="sec-cara" hidden>
+<div class="card" data-sub="enfrentamiento">
+<h2>Cara a cara</h2>
+<div class="pills" id="cara-cats"></div>
+<div class="controls">
+<label>Equipo 1<input type="text" id="cara-a" placeholder="Equipo 1" autocomplete="off"></label>
+<button class="ghost" id="cara-swap" type="button" title="Intercambiar">⇄</button>
+<label>Equipo 2<input type="text" id="cara-b" placeholder="Equipo 2" autocomplete="off"></label>
+</div>
+<div class="controls" style="margin-top:10px">
+<label>Competición<select id="cara-comp"><option value="">Todas</option></select></label>
+<label>Desde<select id="cara-from"><option value="">Primera</option></select></label>
+<label>Hasta<select id="cara-to"><option value="">Última</option></select></label>
+</div>
+<div class="pills" style="margin-top:10px"><label class="chk" title="Contar solo el resultado del campo, como en el cara a cara original"><input type="checkbox" id="cara-ignore"> Ignorar sanciones</label></div>
+<div id="cara-out" class="loading">Cargando resultados históricos…</div>
+</div>
+</section>
+<section id="sec-quiz" hidden>
+<div class="card" data-sub="jugar"><h2>Quiz histórico de TSM</h2>
+<p class="mut small">Preguntas generadas al momento desde los datos reales del Archivo: palmarés, mánagers, cara a cara y clasificaciones. Sin inventar nada.</p>
+<div class="controls">
+<label>Categoría<select id="quiz-cat">
+<option value="mixto">Mixto (de todo)</option><option value="palmares">Palmarés</option>
+<option value="managers">Mánagers</option><option value="cara">Cara a cara</option>
+<option value="clasificaciones">Clasificaciones</option></select></label>
+<label>Nivel<select id="quiz-nivel">
+<option value="facil">Fácil</option><option value="medio" selected>Medio</option>
+<option value="experto">Experto</option></select></label>
+<label>Preguntas<select id="quiz-num">
+<option value="5">5</option><option value="10" selected>10</option><option value="15">15</option></select></label>
+</div>
+<div class="pills" style="margin-top:10px">
+<label class="chk"><input type="checkbox" id="quiz-timer-on"> Temporizador (20 s por pregunta, con bonus)</label>
+<button class="act" id="quiz-start" type="button">▶ Empezar</button>
+</div>
+<div id="quiz-out"><p class="mut small">Elige categoría y nivel y dale a Empezar. Puedes responder con el ratón, el dedo o las teclas 1–4.</p></div>
+</div>
+</section>
+</main>
+<footer>Archivo Histórico de TSM · Datos en vivo de las bases históricas del foro · Versión de prueba</footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const FORO='https://www.tusoccermanager.com/';
+let badges={},badgeNorm={};
+function badgeImg(team,cls){const u=badges[team]||badgeNorm[norm(team)];return u?`<img class="${cls||'badge'}" src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`:''}
+async function fetchText(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(url+' → '+r.status);return r.text()}
+function preText(html){const m=html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);const raw=m?m[1]:html;const d=document.createElement('textarea');d.innerHTML=raw.replace(/<[^>]+>/g,'');return d.value}
+async function loadBadges(){try{const h=await fetchText(FORO+'h63-teambadgedb-html');const t=preText(h);
+ for(const line of t.split('\n')){const m=line.trim().match(/^(.+?):\s*(https?:\/\/\S+)$/);if(m){badges[m[1].trim()]=m[2];badgeNorm[norm(m[1])]=m[2]}}}catch(e){}}
+function fail(el,e){el.innerHTML=`<p class="err">No se pudieron cargar los datos (${esc(e.message)}). Recarga la página para reintentarlo.</p>`}
+
+/* ---------- Navegación: pestañas + menús desplegables ---------- */
+const loaded={};
+const NAV_LABELS={portada:'Portada',palmares:'Palmarés',clasificaciones:'Clasificaciones históricas',cara:'Cara a cara',quiz:'Quiz'};
+const SUB_LABELS={competicion:'Por competición','rankings-competicion':'Rankings de la competición','rankings-globales':'Rankings globales',ficha:'Ficha de equipo o mánager',comparador:'Comparador',temporada:'Temporada a temporada',sabias:'¿Sabías que…?',laureados:'Más laureados','del-ano':'Equipo y mánager del año',clasificacion:'Clasificación histórica',historial:'Historial de un equipo',enfrentamiento:'Enfrentamiento',datos:'Datos generales',jugar:'Jugar al quiz'};
+const DEFAULT_SUB={portada:'temporada',palmares:'competicion',clasificaciones:'clasificacion',cara:'enfrentamiento',quiz:'jugar'};
+const lastSub={...DEFAULT_SUB};
+let curSec='portada',curSub='temporada';
+/* Enlace compartible completo: #seccion/subseccion?clave=valor&… */
+let hashState={};
+function writeHash(){const q=new URLSearchParams(hashState).toString();
+ const h='#'+curSec+'/'+curSub+(q?'?'+q:'');
+ if(location.hash!==h)history.replaceState(null,'',h)}
+function setState(k,v){if(v==null||v===''||v===false)delete hashState[k];else hashState[k]=String(v);writeHash()}
+/* Las tarjetas en rejilla pasan a ser tarjetas sueltas: se muestra solo la subsección elegida */
+document.querySelectorAll('.grid2').forEach(g=>{while(g.firstChild)g.parentNode.insertBefore(g.firstChild,g);g.remove()});
+function closeDropdowns(except){document.querySelectorAll('.nav-group').forEach(g=>{
+ if(g===except)return;g.querySelector('.dropdown').hidden=true;g.querySelector('.chev').setAttribute('aria-expanded','false')})}
+function closePanel(){const p=$('#nav-panel');p.classList.remove('open');$('#nav-burger').setAttribute('aria-expanded','false')}
+function showSub(sec,sub,opts={}){
+ if(!NAV_LABELS[sec])sec='palmares';
+ if(!SUB_LABELS[sub]||!document.querySelector(`#sec-${sec} .card[data-sub="${sub}"]`))sub=DEFAULT_SUB[sec];
+ curSec=sec;curSub=sub;lastSub[sec]=sub;
+ document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x.dataset.sec===sec?'true':'false'));
+ document.querySelectorAll('.nav-group').forEach(g=>g.classList.toggle('active',g.dataset.group===sec));
+ for(const s of Object.keys(NAV_LABELS))$('#sec-'+s).hidden=s!==sec;
+ document.querySelectorAll(`#sec-${sec} .card[data-sub]`).forEach(c=>c.hidden=c.dataset.sub!==sub);
+ document.querySelectorAll('[data-go]').forEach(b=>{const on=b.dataset.go===sec+'/'+sub;
+  if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+ $('#crumb').innerHTML=`${esc(NAV_LABELS[sec])} <span aria-hidden="true">›</span> <b>${esc(SUB_LABELS[sub])}</b>`;
+ $('#nav-where').textContent=SUB_LABELS[sub];
+ closeDropdowns();closePanel();
+ if(!opts.keepHash)writeHash()
+ initSection(sec);
+ if(opts.scroll){try{window.scrollTo({top:document.querySelector('.mainnav').offsetTop-8,behavior:'smooth'})}catch(e){}}
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showSub(b.dataset.sec,lastSub[b.dataset.sec],{scroll:true}));
+document.querySelectorAll('.nav-group').forEach(g=>{
+ const chev=g.querySelector('.chev'),dd=g.querySelector('.dropdown');
+ chev.onclick=e=>{e.stopPropagation();const open=dd.hidden;closeDropdowns(g);
+  dd.hidden=!open;chev.setAttribute('aria-expanded',open?'true':'false');
+  if(open){const cur=dd.querySelector('[aria-current="true"]')||dd.querySelector('button');if(cur&&e.detail===0)cur.focus()}};
+ dd.addEventListener('keydown',e=>{
+  const btns=[...dd.querySelectorAll('button')];const i=btns.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(btns[i+1]||btns[0]).focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();(btns[i-1]||btns[btns.length-1]).focus()}
+  else if(e.key==='Home'){e.preventDefault();btns[0].focus()}
+  else if(e.key==='End'){e.preventDefault();btns[btns.length-1].focus()}
+  else if(e.key==='Escape'){e.preventDefault();closeDropdowns();chev.focus()}});
+});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+ const[sec,sub]=b.dataset.go.split('/');showSub(sec,sub,{scroll:true})});
+$('#nav-burger').onclick=()=>{const p=$('#nav-panel');const open=!p.classList.contains('open');
+ p.classList.toggle('open',open);$('#nav-burger').setAttribute('aria-expanded',open?'true':'false');
+ if(!open)closeDropdowns()};
+document.addEventListener('click',e=>{if(!e.target.closest('.mainnav')){closeDropdowns();closePanel()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDropdowns();closePanel()}});
+function fromHash(){const raw=location.hash.replace(/^#\/?/,'');const qi=raw.indexOf('?');
+ const path=qi>=0?raw.slice(0,qi):raw;
+ hashState=Object.fromEntries(new URLSearchParams(qi>=0?raw.slice(qi+1):''));
+ let m=path.split('/');
+ if(m[0]==='palmares'&&m[1]==='temporada')m=['portada','temporada']; /* enlaces antiguos */
+ if(NAV_LABELS[m[0]]&&m[1])showSub(m[0],m[1],{keepHash:true});
+ else if(NAV_LABELS[m[0]])showSub(m[0],lastSub[m[0]]);
+ else showSub('portada','temporada');
+ applyHashState()}
+window.addEventListener('hashchange',fromHash);
+function initSection(s){if(loaded[s])return;loaded[s]=true;
+ if(s==='portada'||s==='palmares')loadPalmares();
+ else if(s==='clasificaciones')loadClasificaciones();
+ else if(s==='quiz')loadQuiz();
+ else loadCara();}
+function applyHashState(){ /* restaura la vista del enlace compartido */
+ if(hashState.temp)$('#pal-season-num').value=hashState.temp;
+ if(honours.length&&hashState.comp){const i=honours.findIndex(c=>c.name===hashState.comp);
+  if(i>=0)selectComp(i)}
+ if(honours.length&&hashState.entidad&&curSub==='ficha')showEntity(hashState.entidad);
+ if(honours.length)renderSeasonView();
+ if(tables.length&&curSec==='clasificaciones')applyClaHash();
+ if(Object.keys(caraData).length&&curSec==='cara')applyCaraHash();
+}
+
+/* ---------- Palmarés (h157 + h116 + h115) ---------- */
+let honours=[];
+function parseHonours(t){const comps=[];let cur=null;
+ for(const line of t.split('\n')){const l=line.replace(/\r$/,'');
+  if(/^\*+$/.test(l.trim())){if(cur&&cur.rows.length){comps.push(cur);cur={name:'',editions:0,rows:[]}}else if(!cur)cur={name:'',editions:0,rows:[]};continue}
+  if(!cur)continue;
+  if(!cur.name&&l.trim()){cur.name=l.trim();continue}
+  const ed=l.match(/Ediciones disputadas:\s*(\d+)/);if(ed){cur.editions=+ed[1];continue}
+  if(/^\[b\]/.test(l)||/^=+$/.test(l.trim())||!l.trim())continue;
+  const f=l.split('\t').map(x=>x.trim()).filter(Boolean);
+  if(f.length>=3){const sm=f[0].match(/^(\d+)\s*(?:\((\d+)\))?\s*(.*)$/);
+   if(sm){const champ=(sm[3]||'')||f[1];const rest=sm[3]?f.slice(1):f.slice(2);
+    cur.rows.push({season:+sm[1],edition:sm[2]?+sm[2]:null,champ,runner:rest[0]||'',mgrChamp:rest[1]||'',mgrRunner:rest[2]||''})}}}
+ if(cur&&cur.name)comps.push(cur);return comps.filter(c=>c.rows.length)}
+let palmaresPromise=null;
+const fmtN=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function compLink(name,bold){
+ if(!honours.some(c=>c.name===name))return bold?'<b>'+esc(name)+'</b>':esc(name);
+ return `<span class="comp-link" data-comp="${esc(name)}" title="Ver rankings de ${esc(name)}">${bold?'<b>'+esc(name)+'</b>':esc(name)}</span>`}
+function openCompRanking(name){initSection('palmares');
+ const go=()=>{const i=honours.findIndex(c=>c.name===name);if(i<0)return;
+  selectComp(i);showSub('palmares','rankings-competicion',{scroll:true})};
+ if(honours.length)go();else loadPalmares().then(go)}
+function selectComp(i){$('#pal-comp').value=i;const c=$('#pal-crank-comp');if(c)c.value=i;
+ const comp=honours[i];if(comp)setState('comp',comp.name);
+ renderPalmares();renderCompRanking();$('#pal-chart-out').innerHTML=''}
+
+function computeStreaks(onlyTeam){
+ /* Récords de rachas: categoría Clubes, todas las competiciones mezcladas,
+    orden cronológico por temporada y, dentro de cada temporada, el orden
+    de la base de resultados (no hay fechas). Resultado oficial, con las
+    sanciones tácticas incluidas, como en clasificaciones y cara a cara. */
+ const rows=(caraData.CLUBES?caraData.CLUBES.rows:[]).slice().sort((a,b)=>a.s-b.s);
+ const best={W:null,U:null,L:null,D:null},cur=new Map();
+ for(const r of rows){
+  for(const[team,gf,ga]of[[r.h,r.oh,r.oa],[r.a,r.oa,r.oh]]){
+   if(onlyTeam&&team!==onlyTeam)continue;
+   const res=gf>ga?'W':gf<ga?'L':'D';
+   let c=cur.get(team);
+   if(!c){c={W:0,U:0,L:0,D:0,start:{},comps:{}};cur.set(team,c)}
+   for(const k of['W','U','L','D']){
+    const hit=res===k||(k==='U'&&res!=='L');
+    if(hit){
+     if(!c[k]){c.start[k]=r;c.comps[k]=new Set()}
+     c[k]++;c.comps[k].add(r.c);
+     if(!best[k]||c[k]>best[k].n)best[k]={n:c[k],team,from:c.start[k],to:r,comps:[...c.comps[k]]};
+    }else c[k]=0}}}
+ return best}
+
+function streakCards(st){
+ const card=(ico,lbl,b)=>b&&b.n?`<div class="dato racha"><div class="ico" aria-hidden="true">${ico}</div>
+  <div class="num">${b.n}</div><div class="lbl">${lbl}</div>
+  <div class="team">${badgeImg(b.team)}${ent(b.team)}</div>
+  <div class="ctx">T${b.from.s} · ${esc(b.from.c)} → T${b.to.s} · ${esc(b.to.c)}<br>${b.comps.map(esc).join(' · ')}</div></div>`:'';
+ return card('🔥','Más partidos seguidos ganando',st.W)
+  +card('🛡️','Más partidos seguidos sin perder',st.U)
+  +card('📉','Más partidos seguidos perdiendo',st.L)
+  +card('🤝','Más partidos seguidos empatando',st.D)}
+function teamStreaksHtml(name){
+ if(!caraData.CLUBES)return '<p class="mut small">Cargando rachas desde la base de resultados…</p>';
+ const st=computeStreaks(name);
+ if(!st.W&&!st.U)return '<p class="mut small">Sin partidos de clubes en la base de resultados, así que no hay rachas que mostrar.</p>';
+ return `<div class="datos-grid">${streakCards(st)}</div>
+ <p class="mut small">Rachas propias en la categoría Clubes, todas las competiciones mezcladas, orden cronológico por temporada y orden de la base dentro de cada temporada, con el resultado oficial (sanciones incluidas), igual que en Datos generales.</p>`}
+function renderDatos(){
+ const out=$('#pal-datos');if(!out||!honours.length)return;
+ const rows=honours.flatMap(c=>c.rows);
+ const seasons=new Set(rows.map(r=>r.season));
+ let partidos=0,goles=0;
+ for(const d of Object.values(caraData))for(const r of d.rows){partidos++;goles+=r.hg+r.ag;seasons.add(r.s)}
+ const mgrs=new Set(rows.map(r=>cleanMgr(r.mgrChamp)).filter(validName));
+ const dato=(ico,num,lbl)=>`<div class="dato"><div class="ico" aria-hidden="true">${ico}</div><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`;
+ out.className='';
+ out.innerHTML=`<div class="datos-grid">
+ ${dato('🗓️',fmtN(seasons.size),'Temporadas disputadas')}
+ ${dato('⚽',fmtN(partidos),'Partidos disputados (todas las competiciones)')}
+ ${dato('🥅',fmtN(goles),'Goles marcados')}
+ ${dato('🏆',fmtN(rows.length),'Títulos otorgados')}
+ ${dato('🧠',fmtN(mgrs.size),'Mánagers diferentes que han ganado títulos')}
+ </div>
+ <h3>Récords de rachas</h3>
+ <div class="datos-grid">${streakCards(computeStreaks())}</div>
+ <p class="mut small">Rachas calculadas en la categoría Clubes con todas las competiciones mezcladas, en orden cronológico por temporada y, dentro de cada temporada, en el orden de la base de resultados (no constan fechas). Se usa el resultado oficial, sanciones tácticas incluidas, como en las clasificaciones históricas y el cara a cara; selecciones, filiales y femenino quedan fuera por ser universos aparte.</p>
+ <p class="mut small">Calculado en vivo de las bases históricas: ${fmtN(honours.length)} competiciones en el palmarés (h157) y la base de resultados completa (clubes, selecciones, filiales y femenino). Goles según el resultado del campo, sin el ajuste de las sanciones tácticas; títulos = campeones registrados en el palmarés. Media de ${(goles/Math.max(1,partidos)).toFixed(2).replace('.',',')} goles por partido.</p>`}
+
+function loadPalmares(){if(!palmaresPromise)palmaresPromise=loadPalmaresInner();return palmaresPromise}
+async function loadPalmaresInner(){try{
+ await loadBadges();
+ const [h157,h116,h115]=await Promise.all([fetchText(FORO+'h157-alltimehonoursdb-html'),fetchText(FORO+'h116-teamandmanageroftheyear-html'),fetchText(FORO+'h115-seasonbyseason-html')]);
+ honours=parseHonours(preText(h157));
+ $('#pal-comp').innerHTML=honours.map((c,i)=>`<option value="${i}">${esc(c.name)} (${c.editions||c.rows.length})</option>`).join('');
+ renderPalmares();renderRankings();
+ $('#pal-crank-comp').innerHTML=$('#pal-comp').innerHTML;$('#pal-crank-comp').value=$('#pal-comp').value;
+ loadResults().then(renderDatos).catch(()=>{});
+ await loadPalmaresExtra(h116,h115);applyHashState();renderDatos();
+ const years=preText(h116).split('\n').filter(l=>l.trim()).map(l=>l.split(':').map(x=>x.trim()));
+ $('#pal-year').innerHTML='<div class="scroll"><table><tr><th>Temporada</th><th>Equipo del año</th><th>Mánager del año</th></tr>'+
+  years.map(y=>{const p=(y[1]||'').split('/').map(x=>x.trim());return `<tr><td>${esc(y[0])}</td><td>${badgeImg(p[0])}${ent(p[0])}</td><td>${ent(p[1])}</td></tr>`}).join('')+'</table></div>';
+ $('#pal-periods').innerHTML=preText(h115).split('\n').filter(l=>l.trim()).map(l=>esc(l)).join('<br>');
+}catch(e){fail($('#pal-out'),e)}}
+function renderPalmares(){const c=honours[+$('#pal-comp').value||0];if(!c)return;
+ const q=norm($('#pal-q').value);
+ const rows=c.rows.filter(r=>!q||norm(r.champ+' '+r.runner+' '+r.mgrChamp+' '+r.mgrRunner).includes(q));
+ $('#pal-out').className='';
+ $('#pal-out').innerHTML=`<p class="mut small">${esc(c.name)} · ${c.editions||c.rows.length} ediciones disputadas${q?` · ${rows.length} con «${esc($('#pal-q').value)}»`:''}</p>
+ <div class="scroll"><table><tr><th class="n">Temp.</th><th>Campeón</th><th>Subcampeón</th><th>Mánager camp.</th><th>Mánager sub.</th></tr>
+ ${rows.slice().reverse().map(r=>`<tr><td class="n">T${r.season}${r.edition?' ('+r.edition+'ª)':''}</td><td>${badgeImg(r.champ)}${ent(r.champ,true)}</td><td>${badgeImg(r.runner)}${ent(r.runner)}</td><td>${ent(cleanMgr(r.mgrChamp))}</td><td>${ent(cleanMgr(r.mgrRunner))}</td></tr>`).join('')}
+ </table></div>`}
+function renderRankings(){const teams=new Map(),mgrs=new Map();
+ const add=(m,k,sub)=>{if(!k)return;const e=m.get(k)||{t:0,s:0};sub?e.s++:e.t++;m.set(k,e)};
+ for(const c of honours)for(const r of c.rows){add(teams,r.champ);add(teams,r.runner,true);
+  add(mgrs,r.mgrChamp.replace(/^@/,'').replace(/^"|"$/g,''));add(mgrs,r.mgrRunner.replace(/^@/,'').replace(/^"|"$/g,''),true)}
+ const top=m=>[...m.entries()].filter(([k])=>k&&!/^(S\.M\.|No se|Ningún)/.test(k)).sort((a,b)=>b[1].t-a[1].t||b[1].s-a[1].s).slice(0,15);
+ const tbl=(rows,img)=>'<div class="scroll"><table><tr><th class="n">#</th><th>Nombre</th><th class="n">Títulos</th><th class="n">Subcamp.</th></tr>'+
+  rows.map(([k,v],i)=>`<tr${i===0?' class="champ"':''}><td class="n">${i+1}</td><td>${img?badgeImg(k):''}${ent(k)}</td><td class="n"><b>${v.t}</b></td><td class="n">${v.s}</td></tr>`).join('')+'</table></div>';
+ $('#pal-rank-teams').innerHTML=tbl(top(teams),true);
+ $('#pal-rank-mgrs').innerHTML=tbl(top(mgrs),false);}
+$('#pal-comp').onchange=()=>selectComp(+$('#pal-comp').value);
+$('#pal-crank-comp').onchange=()=>selectComp(+$('#pal-crank-comp').value);
+$('#pal-q').oninput=renderPalmares;
+
+/* ---------- Palmarés avanzado (equivalente a listofhonours, código propio) ---------- */
+const SEL_COMPS=new Set(['Copa América','Copa África','Copa Asia-Oceanía','Copa Confederaciones','Eurocopa','Mundial','Nations League','Eurocopa femenina']);
+const isSelComp=c=>SEL_COMPS.has(c.name);
+const isFemComp=c=>/femenina/i.test(c.name);
+const isFilialComp=c=>/filiales|sub ?21|sub ?23|youth/i.test(c.name);
+const cleanMgr=n=>String(n||'').replace(/[@"]/g,'').trim();
+const validName=n=>n&&!/^(S\.M\.|No se|Ningún|Ningun)/.test(n);
+let awards=[],teamCountry={},countryNames={},appearances={},allSeasons=[],crankMode='teams',grankMode='clubs',invertOrder=false,evoTimer=null;
+const PALETTE=['#3b82f6','#f43f5e','#22d3ee','#f5c542','#34d399','#a78bfa','#fb923c','#f472b6','#94a3b8','#4ade80'];
+
+function barChart(data,title,clickable){if(!data.length)return'<p class="mut small">Sin datos para la gráfica.</p>';
+ const max=Math.max(...data.map(d=>d[1])),h=data.length*26+34;
+ return `<h3>${esc(title)}</h3><svg class="chart" viewBox="0 0 640 ${h}" role="img" aria-label="${esc(title)}">`+
+ data.map(([k,v],i)=>{const y=8+i*26,w=Math.max(2,v/max*330);
+  return `<text x="0" y="${y+15}" fill="#e8edf7" font-size="13"${clickable&&validName(k)?` class="entity-link" data-entity="${esc(k)}"`:''}>${esc(String(k).slice(0,30))}</text><rect x="215" y="${y+2}" width="${w}" height="17" rx="4" fill="${PALETTE[i%PALETTE.length]}"/><text x="${222+w}" y="${y+15}" fill="#93a0bb" font-size="13" font-weight="700">${v}</text>`}).join('')+'</svg>'}
+function donutChart(data,title,opts={}){const tot=data.reduce((a,d)=>a+d[1],0);if(!tot)return'';
+ let off=0;const segs=data.map(([k,v],i)=>{const f=v/tot;const el=`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${PALETTE[i%PALETTE.length]}" stroke-width="7" stroke-dasharray="${f*100} ${100-f*100}" stroke-dashoffset="${25-off*100}"/>`;off+=f;return el}).join('');
+ return `<h3>${esc(title)}</h3><div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><svg viewBox="0 0 42 42" width="170" height="170" role="img" aria-label="${esc(title)}">${segs}<text x="21" y="20" text-anchor="middle" fill="#e8edf7" font-size="7" font-weight="700">${tot}</text><text x="21" y="25.5" text-anchor="middle" fill="#93a0bb" font-size="3.4">títulos</text></svg><div class="legend" style="flex-direction:column;gap:5px">${data.map(([k,v],i)=>`<span><span style="color:${PALETTE[i%PALETTE.length]}">■</span> ${opts.flags?flagImgForCountry(k):''}${k==='Resto'?esc(k):opts.compLinks?compLink(k):opts.entities?ent(k):esc(k)}: <b>${v}</b> (${(v/tot*100).toFixed(1)}%)</span>`).join('')}</div></div>`}
+function lineChart(series,labels,title,clickable=true){const W=640,H=300,pl=42,pb=34,pt=16,pr=12;
+ const max=Math.max(1,...series.flatMap(s=>s.data)),n=labels.length;
+ const X=i=>pl+(n<2?0:i/(n-1))*(W-pl-pr),Y=v=>H-pb-(v/max)*(H-pb-pt);
+ let g='';for(let v=0;v<=max;v+=Math.max(1,Math.ceil(max/6)))g+=`<line x1="${pl}" y1="${Y(v)}" x2="${W-pr}" y2="${Y(v)}" stroke="#24304d"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" fill="#93a0bb" font-size="11">${v}</text>`;
+ const step=Math.max(1,Math.ceil(n/12));
+ for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" fill="#93a0bb" font-size="11">${esc(labels[i])}</text>`;
+ const lines=series.map((s,si)=>`<polyline fill="none" stroke="${PALETTE[si%PALETTE.length]}" stroke-width="2.5" points="${s.data.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/><circle cx="${X(n-1)}" cy="${Y(s.data[n-1])}" r="4" fill="${PALETTE[si%PALETTE.length]}"/>`).join('');
+ return `<h3>${esc(title)}</h3><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}${lines}</svg><div class="legend">${series.map((s,i)=>`<span><span style="color:${PALETTE[i%PALETTE.length]}">■</span> ${clickable?ent(s.name):esc(s.name)}: <b>${s.data[n-1]}</b></span>`).join('')}</div>`}
+
+async function loadPalmaresExtra(h116,h115){try{
+ awards=preText(h116).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/^Temporada\s+(\d+):\s*(.+?)\s*\/\s*(.+?)\s*\/\s*(.+)$/);
+  return m?{season:+m[1],team:m[2].trim(),manager:cleanMgr(m[3]),url:m[4].trim()}:null}).filter(Boolean);
+ const pl=preText(h115).split('\n');const ri=pl.findIndex(l=>l.includes('TEMPORADAS INICIADAS TRAS UN RESET'));
+ if(ri>=0)$('#pal-reset').innerHTML=pl.slice(ri+1).join(' ').split(',').map(x=>x.trim()).filter(Boolean).map(n=>`<span class="pill">Temporada ${esc(n)}</span>`).join('');
+ const [h126,h139,h133]=await Promise.all([fetchText(FORO+'h126-teamappearancesdb-html'),fetchText(FORO+'h139-fullnamefifacodespanish-html'),fetchText(FORO+'h133-alltimetablesdb-html')]);
+ for(const l of preText(h126).split('\n')){const m=l.trim().match(/^(.+?)\s*\(([A-Z]{3})\)$/);if(m)teamCountry[m[1].trim()]=m[2]}
+ for(const m of preText(h139).matchAll(/"([^"]+)":\s*"([a-z]{3})"/g))countryNames[m[2].toUpperCase()]=m[1];
+ if(!tables.length)tables=parseTables(preText(h133));
+ for(const t of tables)for(const r of t.rows){const a=appearances[r.team]||(appearances[r.team]={seasons:new Set()});a.seasons.add(t.season)}
+ allSeasons=[...new Set(honours.flatMap(c=>c.rows.map(r=>r.season)))].sort((a,b)=>b-a);
+ const countries=[...new Set(Object.values(teamCountry))].map(c=>countryNames[c]||c).sort((a,b)=>a.localeCompare(b,'es'));
+ $('#pal-grank-country').innerHTML='<option value="">Todos</option>'+countries.map(c=>`<option>${esc(c)}</option>`).join('');
+ /* entidades para las sugerencias propias: se leen de entityNames() al teclear */
+ renderCompRanking();renderGlobalRanking();renderSeasonView();renderSabias();
+}catch(e){$('#pal-grank-out').innerHTML=`<p class="err">No se pudieron cargar los datos avanzados (${esc(e.message)}).</p>`}}
+function entityNames(){const teams=new Set(),mgrs=new Set();
+ for(const c of honours)for(const r of c.rows){if(validName(r.champ))teams.add(r.champ);if(validName(r.runner))teams.add(r.runner);
+  if(validName(cleanMgr(r.mgrChamp)))mgrs.add(cleanMgr(r.mgrChamp));if(validName(cleanMgr(r.mgrRunner)))mgrs.add(cleanMgr(r.mgrRunner))}
+ return [...teams,...mgrs].sort((a,b)=>a.localeCompare(b,'es'))}
+function countTitles(rows,key){const m=new Map();
+ for(const r of rows){const k=key(r);if(validName(k))m.set(k,(m.get(k)||0)+1)}
+ return [...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'))}
+function compRankingData(){const c=honours[+$('#pal-comp').value||0];if(!c)return{c:null,data:[]};
+ const from=+$('#pal-crank-from').value||0,to=+$('#pal-crank-to').value||999;
+ const rows=c.rows.filter(r=>r.season>=from&&r.season<=to);
+ let data;
+ if(crankMode==='mgrs')data=countTitles(rows,r=>cleanMgr(r.mgrChamp));
+ else if(crankMode==='countries')data=countTitles(rows,r=>{const code=teamCountry[r.champ];return code?(countryNames[code]||code):''});
+ else data=countTitles(rows,r=>r.champ);
+ return{c,data}}
+function renderCompRanking(){const{c,data}=compRankingData();if(!c)return;
+ const rows=invertOrder?data.slice().reverse():data;
+ const label=crankMode==='mgrs'?'Mánager':crankMode==='countries'?'País':'Equipo';
+ $('#pal-crank-out').className='';
+ $('#pal-crank-out').innerHTML=`<p class="mut small">${esc(c.name)} · clasificación por ${label.toLowerCase()} (títulos)${invertOrder?' · orden invertido':''}</p>
+ <div class="scroll scrollbox"><table><tr><th class="n">#</th><th>${label}</th><th class="n">Títulos</th></tr>
+ ${rows.map(([k,v],i)=>`<tr${i===0&&!invertOrder?' class="champ"':''}><td class="n">${invertOrder?rows.length-i:i+1}</td><td>${crankMode==='teams'?badgeImg(k):crankMode==='countries'?flagImgForCountry(k):''}${crankMode==='countries'?esc(k):ent(k)}</td><td class="n"><b>${v}</b></td></tr>`).join('')||'<tr><td colspan="3" class="mut">Sin títulos en ese rango.</td></tr>'}
+ </table></div>`;bindEntities($('#pal-crank-out'))}
+function renderCompChart(type){const{c,data}=compRankingData();if(!c)return;const out=$('#pal-chart-out');
+ if(type==='bars')out.innerHTML=barChart(data.slice(0,15),`Títulos en ${c.name} (top 15)`,crankMode!=='countries');
+ else if(type==='donut'){const top=data.slice(0,9),rest=data.slice(9).reduce((a,d)=>a+d[1],0);
+  out.innerHTML=donutChart(rest?[...top,['Resto',rest]]:top,`Distribución de títulos en ${c.name}`,{entities:crankMode!=='countries',flags:crankMode==='countries'})}
+ else renderEvolution(c)}
+function renderEvolution(c){const rows=c.rows.slice().sort((a,b)=>a.season-b.season||(a.edition||0)-(b.edition||0));
+ const keyOf=r=>crankMode==='mgrs'?cleanMgr(r.mgrChamp):crankMode==='countries'?((code=>code?(countryNames[code]||code):'')(teamCountry[r.champ])):r.champ;
+ const runOf=r=>crankMode==='mgrs'?cleanMgr(r.mgrRunner):crankMode==='countries'?((code=>code?(countryNames[code]||code):'')(teamCountry[r.runner])):r.runner;
+ const label=crankMode==='mgrs'?'mánagers':crankMode==='countries'?'países':'equipos';
+ const top5=countTitles(rows,keyOf).slice(0,5).map(d=>d[0]);
+ const colorOf={};countTitles(rows,keyOf).forEach(([k],i)=>colorOf[k]=PALETTE[i%PALETTE.length]);
+ const out=$('#pal-chart-out');
+ if(evoTimer){clearInterval(evoTimer);evoTimer=null}
+ out.innerHTML=`<h3>Evolución de títulos en ${esc(c.name)} · carrera de ${label}</h3>
+ <div class="evo-head"><span class="evo-counter" id="pal-evo-counter"></span><span class="evo-season" id="pal-evo-season"></span><span class="evo-champ" id="pal-evo-champ"></span></div>
+ <div class="evo-controls">
+  <button class="act evo-play" id="pal-evo-play" type="button">▶ Play</button>
+  <button class="ghost" id="pal-evo-reset" type="button">↺ Reiniciar</button>
+  <div class="evo-speeds" id="pal-evo-speeds" role="group" aria-label="Velocidad">
+   <button type="button" data-speed="1000" aria-pressed="false">Lenta</button>
+   <button type="button" data-speed="500" aria-pressed="true">Media</button>
+   <button type="button" data-speed="200" aria-pressed="false">Rápida</button>
+  </div>
+  <div class="evo-timeline"><input type="range" id="pal-evo-range" min="0" max="${rows.length}" value="${rows.length}" aria-label="Edición"></div>
+ </div>
+ <div class="race" id="pal-evo-race"></div>
+ <p class="mut small">Barra llena: títulos · franja rayada: subcampeonatos. Dale al Play y mira cómo se reordena la carrera edición a edición.</p>
+ <div id="pal-evo-chart"></div>`;
+ const race=$('#pal-evo-race'),range=$('#pal-evo-range'),playBtn=$('#pal-evo-play');
+ const rowEls=new Map();
+ let speed=500,current=rows.length;
+ function draw(upto){current=upto;range.value=upto;
+  const part=rows.slice(0,upto),titles=new Map(),runs=new Map();
+  for(const r of part){const k=keyOf(r);if(validName(k))titles.set(k,(titles.get(k)||0)+1);
+   const ru=runOf(r);if(validName(ru))runs.set(ru,(runs.get(ru)||0)+1)}
+  const ranked=[...titles.entries()].sort((a,b)=>b[1]-a[1]||(runs.get(b[0])||0)-(runs.get(a[0])||0)||a[0].localeCompare(b[0],'es')).slice(0,10);
+  const maxT=ranked.length?ranked[0][1]:1,maxAll=Math.max(1,...ranked.map(([k,v])=>v+(runs.get(k)||0)));
+  $('#pal-evo-counter').innerHTML=`Edición ${upto} <span class="of">de ${rows.length}</span>`;
+  const last=part[part.length-1];
+  $('#pal-evo-season').textContent=last?`Temporada ${last.season}`:'Antes de empezar';
+  $('#pal-evo-champ').innerHTML=last?`Campeón: <b>${crankMode==='countries'?esc(keyOf(last)||'—'):ent(keyOf(last))}</b>`:'Pulsa Play para ver la historia avanzar';
+  race.style.height=(ranked.length?ranked.length*42:64)+'px';
+  if(!ranked.length){race.innerHTML='<div class="race-empty">Aún no hay campeones… dale al Play ▶</div>';rowEls.clear()}
+  else{if(race.querySelector('.race-empty'))race.innerHTML='';
+   const seen=new Set();
+   ranked.forEach(([k,v],i)=>{seen.add(k);let el=rowEls.get(k);
+    if(!el){el=document.createElement('div');el.className='race-row';if(crankMode!=='countries')el.dataset.entity=k;
+     el.innerHTML=`<span class="race-pos"></span><span class="race-name">${crankMode==='teams'?badgeImg(k):crankMode==='countries'?flagImgForCountry(k):''}${crankMode==='countries'?esc(k):`<span class="clickable" data-entity="${esc(k)}">${esc(k)}</span>`}</span><span class="race-track"><span class="race-bar"></span><span class="race-run"></span></span><span class="race-num"></span>`;
+     el.querySelector('.race-bar').style.background=colorOf[k]||PALETTE[0];
+     race.appendChild(el);rowEls.set(k,el);bindEntities(el);
+     el.style.transform=`translateY(${i*42+14}px)`;el.style.opacity='0';
+     requestAnimationFrame(()=>{el.style.opacity='1'})}
+    el.classList.toggle('first',i===0);
+    el.style.transform=`translateY(${i*42}px)`;
+    el.querySelector('.race-pos').textContent=i+1;
+    el.querySelector('.race-bar').style.width=(v/maxAll*100)+'%';
+    el.querySelector('.race-run').style.width=((runs.get(k)||0)/maxAll*100)+'%';
+    el.querySelector('.race-num').innerHTML=`${v} <small>· ${runs.get(k)||0} sub.</small>`});
+   for(const[k,el]of rowEls)if(!seen.has(k)){el.style.opacity='0';const e=el;setTimeout(()=>e.remove(),380);rowEls.delete(k)}}
+  const series=top5.map(name=>{let acc=0;return{name,data:part.map(r=>acc+=keyOf(r)===name?1:0)}});
+  $('#pal-evo-chart').innerHTML=part.length?lineChart(series,part.map(r=>'T'+r.season),`Títulos acumulados (top 5 histórico) hasta la edición ${upto}`,crankMode!=='countries'):'';
+  playBtn.textContent=evoTimer?'⏸ Pausar':(upto>=rows.length?'↺ Volver a ver':'▶ Play')}
+ function stop(){if(evoTimer){clearInterval(evoTimer);evoTimer=null}draw(current)}
+ function play(){if(evoTimer){stop();return}
+  let i=current>=rows.length?0:current;draw(i);
+  playBtn.textContent='⏸ Pausar';
+  evoTimer=setInterval(()=>{i++;draw(i);
+   if(i>=rows.length){clearInterval(evoTimer);evoTimer=null;draw(rows.length)}},speed)}
+ playBtn.onclick=play;
+ $('#pal-evo-reset').onclick=()=>{if(evoTimer){clearInterval(evoTimer);evoTimer=null}draw(0)};
+ range.oninput=e=>{if(evoTimer){clearInterval(evoTimer);evoTimer=null}draw(+e.target.value)};
+ $('#pal-evo-speeds').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  speed=+b.dataset.speed;
+  $('#pal-evo-speeds').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  if(evoTimer){clearInterval(evoTimer);evoTimer=null;play()}});
+ draw(rows.length)}
+function globalRankingData(){const limit=+$('#pal-grank-limit').value;
+ const seasons=limit?new Set(allSeasons.slice(0,limit)):null;
+ const exclF=$('#pal-excl-filiales').checked,exclFem=$('#pal-excl-femeninas').checked;
+ const m=new Map();const add=k=>{if(validName(k))m.set(k,(m.get(k)||0)+1)};
+ for(const c of honours){const sel=isSelComp(c);
+  if(grankMode==='clubs'&&sel)continue;if(grankMode==='sels'&&!sel)continue;
+  if(exclF&&isFilialComp(c))continue;if(exclFem&&isFemComp(c))continue;
+  for(const r of c.rows){if(seasons&&!seasons.has(r.season))continue;
+   add(grankMode==='mgrs'?cleanMgr(r.mgrChamp):r.champ)}}
+ let data=[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));
+ const country=$('#pal-grank-country').value;
+ if(country&&grankMode==='clubs')data=data.filter(([k])=>(countryNames[teamCountry[k]]||teamCountry[k])===country);
+ return data}
+function renderGlobalRanking(){if(!honours.length)return;const data=globalRankingData();
+ const q=norm($('#pal-grank-q').value);
+ const rows=data.map((d,i)=>[...d,i+1]).filter(([k])=>!q||norm(k).includes(q));
+ $('#pal-grank-out').className='';
+ $('#pal-grank-out').innerHTML=`<p class="mut small">${data.length} ${grankMode==='mgrs'?'mánagers':grankMode==='sels'?'selecciones':'clubes'} con títulos${q?` · ${rows.length} con «${esc($('#pal-grank-q').value)}»`:''}</p>
+ <div class="scroll scrollbox"><table><tr><th class="n">#</th><th>Nombre</th><th class="n">Títulos</th></tr>
+ ${rows.map(([k,v,pos])=>`<tr${pos===1?' class="champ"':''}><td class="n">${pos}</td><td>${grankMode!=='mgrs'?badgeImg(k):''}<span class="clickable" data-entity="${esc(k)}">${esc(k)}</span></td><td class="n"><b>${v}</b></td></tr>`).join('')||'<tr><td colspan="3" class="mut">Sin resultados.</td></tr>'}
+ </table></div>`;bindEntities($('#pal-grank-out'))}
+function entityStats(name){const st={name,type:null,titles:0,runners:0,details:new Map(),lastTitle:null,partners:new Map()};
+ const det=comp=>st.details.get(comp)||st.details.set(comp,{champ:[],runner:[]}).get(comp);
+ for(const c of honours)for(const r of c.rows){
+  const isTeam=r.champ===name||r.runner===name;
+  const isMgr=cleanMgr(r.mgrChamp)===name||cleanMgr(r.mgrRunner)===name;
+  if(isTeam){st.type='team';
+   if(r.champ===name){st.titles++;det(c.name).champ.push(r.season);
+    if(!st.lastTitle||r.season>st.lastTitle.season)st.lastTitle={season:r.season,comp:c.name};
+    if(validName(cleanMgr(r.mgrChamp)))st.partners.set(cleanMgr(r.mgrChamp),(st.partners.get(cleanMgr(r.mgrChamp))||0)+1)}
+   if(r.runner===name){st.runners++;det(c.name).runner.push(r.season)}}
+  else if(isMgr){st.type='manager';
+   if(cleanMgr(r.mgrChamp)===name){st.titles++;det(c.name).champ.push(r.season);
+    if(!st.lastTitle||r.season>st.lastTitle.season)st.lastTitle={season:r.season,comp:c.name};
+    if(validName(r.champ))st.partners.set(r.champ,(st.partners.get(r.champ)||0)+1)}
+   if(cleanMgr(r.mgrRunner)===name){st.runners++;det(c.name).runner.push(r.season)}}}
+ return st}
+function entityRecords(name,type){const recs=[];
+ for(const c of honours){const data=countTitles(c.rows,r=>type==='manager'?cleanMgr(r.mgrChamp):r.champ);
+  if(data.length&&data[0][1]>0){const top=data.filter(d=>d[1]===data[0][1]);
+   if(top.some(d=>d[0]===name))recs.push({comp:c.name,wins:data[0][1],shared:top.length>1})}}
+ const aw=countTitles(awards.map(a=>({x:type==='manager'?a.manager:a.team})),r=>r.x);
+ if(aw.length&&aw[0][1]>0){const top=aw.filter(d=>d[1]===aw[0][1]);
+  if(top.some(d=>d[0]===name))recs.push({comp:type==='manager'?'Mánager del año TSM':'Equipo del año TSM',wins:aw[0][1],shared:top.length>1})}
+ return recs}
+let currentEntity=null;
+function showEntity(name){name=String(name||'').trim();if(!name)return;setState('entidad',name);
+ $('#pal-entity').value=name;
+ const st=entityStats(name),out=$('#pal-entity-out');currentEntity=st;
+ if(!st.type){out.innerHTML='<p class="err">Entidad no encontrada en el palmarés. Elige una de la lista.</p>';return}
+ const isMgr=st.type==='manager';
+ const myAwards=awards.filter(a=>(isMgr?a.manager:a.team)===name);
+ const recs=entityRecords(name,st.type);
+ const partner=[...st.partners.entries()].sort((a,b)=>b[1]-a[1])[0];
+ const app=appearances[name];
+ const appSeasons=app?[...app.seasons].sort((a,b)=>a-b):[];
+ const country=teamCountry[name]?(countryNames[teamCountry[name]]||teamCountry[name]):'';
+ const byDecade=new Map();
+ for(const d of st.details.values())for(const s of d.champ){const k='T'+(Math.floor((s-1)/10)*10+1)+'–T'+(Math.floor((s-1)/10)*10+10);byDecade.set(k,(byDecade.get(k)||0)+1)}
+ const byComp=[...st.details.entries()].map(([k,d])=>[k,d.champ.length]).filter(d=>d[1]>0).sort((a,b)=>b[1]-a[1]);
+ const list=(kind)=>[...st.details.entries()].filter(([,d])=>d[kind].length)
+  .sort((a,b)=>b[1][kind].length-a[1][kind].length)
+  .map(([comp,d])=>`<li><span class="ficha-comp">${trophyIcon(comp)}${compLink(comp,true)}</span> (${d[kind].length}): ${d[kind].slice().sort((a,b)=>a-b).map(s=>'T'+s).join(', ')}</li>`).join('')||'<li class="mut">Ninguno.</li>';
+ out.innerHTML=`
+ <h3>${isMgr?'':badgeImg(name)}${esc(name)} <span class="tag">${isMgr?'Mánager':(SEL_COMPS.size&&honours.some(c=>isSelComp(c)&&c.rows.some(r=>r.champ===name))?'Selección / equipo':'Equipo')}</span>${country?`<span class="tag">${esc(country)}</span>`:''}</h3>
+ <div class="pills"><span class="pill">Títulos <b>${st.titles}</b></span><span class="pill">Subcampeonatos <b>${st.runners}</b></span>
+ <span class="pill">Récords <b>${recs.length}</b></span><span class="pill">Premios <b>${myAwards.length}</b></span>
+ ${st.lastTitle?`<span class="pill">Último título <b>T${st.lastTitle.season}</b> (${esc(st.lastTitle.comp)})</span>`:''}
+ ${appSeasons.length?`<span class="pill">Participaciones en liga <b>${appSeasons.length}</b> (T${appSeasons[0]}–T${appSeasons[appSeasons.length-1]})</span>`:''}</div>
+ ${partner?`<p class="small">${isMgr?'Equipo con mayor número de éxitos':'Mánager con más títulos en el equipo'}: <span class="clickable" data-entity="${esc(partner[0])}">${esc(partner[0])}</span> (${partner[1]} título${partner[1]!==1?'s':''})</p>`:''}
+ <div class="grid2"><div><h3>Títulos (${st.titles})</h3><ul class="small">${list('champ')}</ul>
+ <h3>Subcampeonatos (${st.runners})</h3><ul class="small">${list('runner')}</ul></div>
+ <div><h3>Récords (${recs.length})</h3><ul class="small">${recs.map(r=>`<li><span class="ficha-comp">${trophyIcon(r.comp)}${compLink(r.comp,true)}</span> (${r.wins} ${r.comp.includes('año')?'premios':'títulos'})${r.shared?' *':''}</li>`).join('')||'<li class="mut">Ninguno.</li>'}</ul>
+ ${recs.some(r=>r.shared)?'<p class="mut small">* Récord compartido</p>':''}
+ <h3>Premios (${myAwards.length})</h3><ul class="small">${myAwards.length?`<li>${isMgr?'Mánager':'Equipo'} del año: ${myAwards.map(a=>'T'+a.season).join(', ')}</li>`:'<li class="mut">Ninguno.</li>'}</ul>
+ ${appSeasons.length?`<h3>Participaciones</h3><p class="small">Total: ${appSeasons.length} · Primera: T${appSeasons[0]} · Última: T${appSeasons[appSeasons.length-1]}<br><span class="mut">${appSeasons.map(s=>'T'+s).join(', ')}</span></p>`:''}
+ </div></div>
+ ${isMgr?'':`<h3>Rachas del equipo</h3><div id="ficha-rachas">${teamStreaksHtml(name)}</div>`}
+ ${barChart([...byDecade.entries()].sort(),'Títulos por bloque de 10 temporadas')}
+ ${byComp.length>1?donutChart(byComp.slice(0,9),'Títulos por competición',{compLinks:true}):''}`;
+ bindEntities(out);
+ if(!isMgr&&!caraData.CLUBES)loadResults().then(()=>{
+  const el=$('#ficha-rachas');
+  if(el&&currentEntity&&currentEntity.name===name)el.innerHTML=teamStreaksHtml(name)}).catch(()=>{})}
+function ent(name,bold){name=String(name||'').trim();
+ if(!validName(name))return esc(name);
+ return `<span class="clickable entity-link" data-entity="${esc(name)}" title="Ver ficha de ${esc(name)}">${bold?'<b>'+esc(name)+'</b>':esc(name)}</span>`}
+function openEntity(name){initSection('palmares');
+ const go=()=>{showEntity(name);showSub('palmares','ficha',{scroll:true})};
+ if(honours.length)go();else loadPalmares().then(go)}
+function bindEntities(root){/* delegación global: ver listener de documento */}
+document.addEventListener('click',e=>{
+ const cp=e.target.closest('[data-comp]');
+ if(cp&&!cp.closest('.suggest')&&!cp.closest('.mainnav')){openCompRanking(cp.dataset.comp);return}
+ const el=e.target.closest('[data-entity]');
+ if(!el||el.closest('.suggest')||el.closest('.mainnav'))return;
+ const name=el.dataset.entity;
+ /* red de seguridad: una competición o un país nunca abre la ficha */
+ if(honours.some(c=>c.name===name)&&!entityNames().includes(name)){openCompRanking(name);return}
+ if(Object.values(countryNames).includes(name)&&!entityNames().includes(name))return;
+ openEntity(name)});
+function compareEntities(){const A=$('#pal-cmp-a').value.trim(),B=$('#pal-cmp-b').value.trim(),out=$('#pal-cmp-out');
+ if(A)setState('cmpA',A);if(B)setState('cmpB',B);
+ if(!A||!B){out.innerHTML='<p class="err">Selecciona dos entidades para comparar.</p>';return}
+ if(norm(A)===norm(B)){out.innerHTML='<p class="err">Selecciona dos entidades diferentes.</p>';return}
+ const a=entityStats(A),b=entityStats(B);
+ if(!a.type||!b.type){out.innerHTML='<p class="err">Alguna entidad no consta en el palmarés.</p>';return}
+ const bar=(label,va,vb)=>{const tot=va+vb||1;return `<p class="small" style="margin:8px 0 2px"><b>${label}</b></p>
+  <div class="cmpbar"><div style="background:var(--a);width:${va/tot*100}%"></div><div style="background:var(--b);width:${vb/tot*100}%"></div></div>
+  <div class="legend"><span style="color:var(--a)">${ent(A)}: <b>${va}</b></span><span style="color:var(--b)">${ent(B)}: <b>${vb}</b></span></div>`};
+ const comps=[...new Set([...a.details.keys(),...b.details.keys()])].sort((x,y)=>x.localeCompare(y,'es'));
+ const hl=$('#pal-cmp-highlight').checked;
+ const cell=(v,other)=>`<td class="n"${hl&&v>other?' style="background:rgba(245,197,66,.15);font-weight:700"':''}>${v}</td>`;
+ out.innerHTML=bar('Campeonatos',a.titles,b.titles)+bar('Subcampeonatos',a.runners,b.runners)+
+ `<details open><summary>Detalle por competición</summary><div class="scroll"><table>
+ <tr><th>Competición</th><th class="n">${ent(A)} 🏆</th><th class="n">${ent(B)} 🏆</th><th class="n">${ent(A)} sub.</th><th class="n">${ent(B)} sub.</th></tr>
+ ${comps.map(c=>{const da=a.details.get(c)||{champ:[],runner:[]},db=b.details.get(c)||{champ:[],runner:[]};
+  return `<tr><td>${compLink(c)}</td>${cell(da.champ.length,db.champ.length)}${cell(db.champ.length,da.champ.length)}${cell(da.runner.length,db.runner.length)}${cell(db.runner.length,da.runner.length)}</tr>`}).join('')}
+ </table></div></details>`}
+function renderSeasonView(){const n=+$('#pal-season-num').value||37;setState('temp',n);
+ const rows=[];for(const c of honours)for(const r of c.rows)if(r.season===n)rows.push({comp:c.name,...r});
+ $('#pal-season-out').className='';
+ $('#pal-season-out').innerHTML=rows.length?`<p class="mut small">Temporada ${n} · ${rows.length} competiciones disputadas</p>
+ <div class="scroll scrollbox"><table><tr><th>Competición</th><th>Campeón</th><th>Subcampeón</th><th>Mánager camp.</th></tr>
+ ${rows.map(r=>`<tr><td>${compLink(r.comp)}</td><td>${badgeImg(r.champ)}${ent(r.champ,true)}</td><td>${badgeImg(r.runner)}${ent(r.runner)}</td><td>${ent(cleanMgr(r.mgrChamp))}</td></tr>`).join('')}
+ </table></div>`:`<p class="mut">Sin competiciones registradas en la temporada ${n}.</p>`;
+ bindEntities($('#pal-season-out'))}
+function renderSabias(){const mgrTeams=new Map(),mgrRunners=new Map();
+ for(const c of honours)for(const r of c.rows){const m=cleanMgr(r.mgrChamp);
+  if(validName(m)){if(!mgrTeams.has(m))mgrTeams.set(m,new Set());mgrTeams.get(m).add(r.champ)}
+  const mr=cleanMgr(r.mgrRunner);if(validName(mr))mgrRunners.set(mr,(mgrRunners.get(mr)||0)+1)}
+ const mostTeams=[...mgrTeams.entries()].map(([k,v])=>[k,v.size]).sort((a,b)=>b[1]-a[1])[0];
+ const mostRunner=[...mgrRunners.entries()].sort((a,b)=>b[1]-a[1])[0];
+ const days=Math.floor((Date.now()-new Date(2010,1,15))/864e5);
+ $('#pal-sabias').className='';
+ $('#pal-sabias').innerHTML=`<ul class="small">
+ <li>… <span class="clickable" data-entity="${esc(mostTeams[0])}">${esc(mostTeams[0])}</span> es el mánager que ha ganado títulos con más equipos diferentes, con <b>${mostTeams[1]}</b>?</li>
+ <li>… el mánager que más subcampeonatos acumula es <span class="clickable" data-entity="${esc(mostRunner[0])}">${esc(mostRunner[0])}</span>, con <b>${mostRunner[1]}</b>?</li>
+ <li>… no se disputó ninguna competición europea durante la primera temporada?</li>
+ <li>… la Eurocopa femenina de 2025 fue la primera competición femenina de la historia de TSM?</li>
+ <li>… TSM se fundó hace <b>${days.toLocaleString('es-ES')}</b> días?</li>
+ <li>… el <span class="clickable" data-entity="Manchester City">Manchester City</span> no alcanzó su primera final de Champions League hasta la temporada 37?</li>
+ <li>… la Conference League se fundó como una competición de filiales?</li></ul>`;
+ bindEntities($('#pal-sabias'))}
+document.querySelectorAll('#pal-crank-tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#pal-crank-tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+ crankMode=b.dataset.m;renderCompRanking();$('#pal-chart-out').innerHTML=''});
+document.querySelectorAll('#pal-grank-tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#pal-grank-tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+ grankMode=b.dataset.m;renderGlobalRanking()});
+document.querySelectorAll('#pal-chart-btns button').forEach(b=>b.onclick=()=>renderCompChart(b.dataset.c));
+for(const id of ['#pal-crank-from','#pal-crank-to'])$(id).onchange=renderCompRanking;
+$('#pal-invert').onclick=()=>{invertOrder=!invertOrder;renderCompRanking()};
+for(const id of ['#pal-grank-limit','#pal-grank-country','#pal-excl-filiales','#pal-excl-femeninas'])$(id).onchange=renderGlobalRanking;
+$('#pal-grank-q').oninput=renderGlobalRanking;
+$('#pal-entity-btn').onclick=()=>showEntity($('#pal-entity').value);
+$('#pal-copy').onclick=async()=>{if(!currentEntity){showEntity($('#pal-entity').value);if(!currentEntity)return}
+ const st=currentEntity;
+ const txt=`${st.name} — Títulos: ${st.titles} · Subcampeonatos: ${st.runners}`+
+  [...st.details.entries()].map(([c,d])=>`\n${c}: ${d.champ.length} título(s)${d.champ.length?' ('+d.champ.map(s=>'T'+s).join(', ')+')':''}, ${d.runner.length} subcampeonato(s)`).join('');
+ try{await navigator.clipboard.writeText(txt);$('#pal-copy').textContent='¡Copiado!';setTimeout(()=>$('#pal-copy').textContent='Copiar logros',1600)}
+ catch(e){$('#pal-copy').textContent='No se pudo copiar'}};
+$('#pal-cmp-btn').onclick=compareEntities;
+$('#pal-cmp-highlight').onchange=()=>{if($('#pal-cmp-a').value&&$('#pal-cmp-b').value)compareEntities()};
+$('#pal-cmp-random').onclick=()=>{const ents=entityNames();
+ $('#pal-cmp-a').value=ents[Math.floor(Math.random()*ents.length)];
+ do{$('#pal-cmp-b').value=ents[Math.floor(Math.random()*ents.length)]}while($('#pal-cmp-b').value===$('#pal-cmp-a').value);
+ compareEntities()};
+$('#pal-cmp-reset').onclick=()=>{$('#pal-cmp-a').value='';$('#pal-cmp-b').value='';
+ $('#pal-cmp-out').innerHTML='<p class="mut small">Elige dos entidades para comparar títulos y subcampeonatos, con detalle por competición.</p>'};
+$('#pal-season-num').onchange=renderSeasonView;
+$('#pal-season-prev').onclick=()=>{$('#pal-season-num').value=Math.max(1,(+$('#pal-season-num').value||1)-1);renderSeasonView()};
+$('#pal-season-next').onclick=()=>{$('#pal-season-num').value=(+$('#pal-season-num').value||0)+1;renderSeasonView()};
+
+
+/* ---------- Clasificaciones históricas (h133) ---------- */
+let tables=[];
+function parseTables(t){const out=[];let cur=null;
+ for(const line of t.split('\n')){const l=line.replace(/\r$/,'');
+  const h=l.match(/^TEMPORADA\s+(\d+)\s*\((.+)\)\s*$/);
+  if(h){cur={season:+h[1],league:h[2].trim(),rows:[]};out.push(cur);continue}
+  if(!cur||/^POS\b/.test(l)||!l.trim())continue;
+  const f=l.split('\t').map(x=>x.trim()).filter(Boolean);
+  if(f.length>=9&&/^\d+$/.test(f[0]))cur.rows.push({pos:+f[0],team:f[1],pj:+f[2],g:+f[3],e:+f[4],p:+f[5],gf:+f[6],gc:+f[7],dif:f[8],pts:+f[9]})}
+ return out.filter(x=>x.rows.length)}
+async function loadClasificaciones(){try{
+ await loadBadges();
+ const [h133]=await Promise.all([fetchText(FORO+'h133-alltimetablesdb-html'),loadResults().catch(()=>null)]);
+ tables=parseTables(preText(h133));
+ const seasons=[...new Set([...tables.map(t=>t.season),
+  ...Object.values(caraData).flatMap(d=>d.rows.map(r=>r.s))])].sort((a,b)=>b-a);
+ $('#cla-season').innerHTML='<option value="todas">Todas</option>'+
+  seasons.map(s=>`<option value="${s}">Temporada ${s}</option>`).join('');
+ const wantTemp=hashState.claTemp,wantComp=hashState.claComp;
+ if(wantTemp&&[...$('#cla-season').options].some(o=>o.value===wantTemp))$('#cla-season').value=wantTemp;
+ fillCompetitions();
+ if(wantTemp)hashState.claTemp=wantTemp;if(wantComp)hashState.claComp=wantComp;
+ applyClaHash();
+}catch(e){fail($('#cla-out'),e)}}
+/* Ligas = tablas oficiales h133. No ligueras = competiciones de la base de
+   resultados que no son liga (Champions, Europa League, copas, selecciones…),
+   combinando categorías si comparten nombre. */
+const isLeagueCompName=c=>/^(liga|superliga|torneo apertura|torneo clausura)/i.test(c)
+ ||/sub ?21\/23$/i.test(c)||/de filiales$/i.test(c);
+function claCompetitions(){
+ const leagues=[...new Set(tables.map(t=>t.league))].sort((a,b)=>a.localeCompare(b,'es'));
+ const others=[...new Set(Object.values(caraData).flatMap(d=>d.rows.map(r=>r.c)))]
+  .filter(c=>!isLeagueCompName(c)).sort((a,b)=>a.localeCompare(b,'es'));
+ return{leagues,others}}
+function fillCompetitions(){
+ /* Con temporada concreta, solo competiciones disputadas esa temporada
+    (ligas con tabla oficial y no ligueras con partidos en la base de
+    resultados); «Todas las ligas»/«Todas las competiciones» siempre están. */
+ const seasonVal=$('#cla-season').value;
+ const season=seasonVal==='todas'?null:+seasonVal;
+ let{leagues,others}=claCompetitions();
+ if(season){
+  leagues=leagues.filter(l=>tables.some(t=>t.season===season&&t.league===l));
+  others=others.filter(c=>Object.values(caraData).some(d=>d.rows.some(r=>r.s===season&&r.c===c)))}
+ const prev=$('#cla-league').value||hashState.claComp;
+ $('#cla-league').innerHTML=
+  '<option value="__ligas">Todas las ligas</option>'+
+  '<option value="__todas">Todas las competiciones</option>'+
+  leagues.map(l=>`<option value="liga:${esc(l)}">${esc(l)}</option>`).join('')+
+  others.map(c=>`<option value="comp:${esc(c)}">${esc(c)}</option>`).join('');
+ if(prev&&[...$('#cla-league').options].some(o=>o.value===prev))$('#cla-league').value=prev;
+ renderTable()}
+function applyClaHash(){
+ if(hashState.claTemp&&[...$('#cla-season').options].some(o=>o.value===hashState.claTemp))
+  $('#cla-season').value=hashState.claTemp;
+ fillCompetitions();
+ if(hashState.claComp&&[...$('#cla-league').options].some(o=>o.value===hashState.claComp))
+  $('#cla-league').value=hashState.claComp;
+ if(hashState.equipo){$('#cla-team').value=hashState.equipo}
+ renderTable();
+ if(hashState.equipo&&curSub==='historial')$('#cla-team-btn').click()}
+/* Agrega filas {team,pj,g,e,p,gf,gc,pts,season} en una clasificación.
+   Orden: puntos, diferencia, goles a favor, victorias, nombre. */
+function aggregateStandings(rows){
+ const m=new Map();
+ for(const r of rows){const e=m.get(r.team)||{team:r.team,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0,temps:new Set()};
+  e.pj+=r.pj;e.g+=r.g;e.e+=r.e;e.p+=r.p;e.gf+=r.gf;e.gc+=r.gc;e.pts+=r.pts;
+  if(r.season)e.temps.add(r.season);m.set(r.team,e)}
+ return [...m.values()].sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf||b.g-a.g||a.team.localeCompare(b.team,'es'))}
+function resultsStandingsRows(comp,season){
+ /* Desde la base de resultados: 3/1/0 con el resultado oficial (sanciones
+    incluidas; penaltis = empate). GF/GC también oficiales, para que la
+    tabla sea coherente consigo misma. */
+ const rows=[];
+ for(const d of Object.values(caraData))for(const r of d.rows){
+  if(comp&&r.c!==comp)continue;
+  if(season&&r.s!==season)continue;
+  rows.push({team:r.h,pj:1,g:r.oh>r.oa?1:0,e:r.oh===r.oa?1:0,p:r.oh<r.oa?1:0,gf:r.oh,gc:r.oa,pts:r.oh>r.oa?3:r.oh===r.oa?1:0,season:r.s});
+  rows.push({team:r.a,pj:1,g:r.oa>r.oh?1:0,e:r.oa===r.oh?1:0,p:r.oa<r.oh?1:0,gf:r.oa,gc:r.oh,pts:r.oa>r.oh?3:r.oa===r.oh?1:0,season:r.s})}
+ return rows}
+function renderTable(){
+ const seasonVal=$('#cla-season').value,compVal=$('#cla-league').value||'__ligas';
+ const season=seasonVal==='todas'?null:+seasonVal;
+ setState('claTemp',seasonVal);setState('claComp',compVal);
+ let title,rows,note='',showTemps=false;
+ if(compVal.startsWith('liga:')&&season){
+  const league=compVal.slice(5);
+  const t=tables.find(x=>x.season===season&&x.league===league);
+  title=`Temporada ${season} · ${league}`;
+  rows=t?t.rows.map(r=>({...r,temps:new Set([season])})):[];
+  note='Tabla oficial de esa temporada.';
+ }else if(compVal==='__ligas'||compVal.startsWith('liga:')){
+  /* Como h132: suma de tablas de liga; Apertura/Clausura excluidos del
+     combinado «Todas las ligas» para no duplicar esa temporada. */
+  const league=compVal.startsWith('liga:')?compVal.slice(5):null;
+  const src=tables.filter(t=>(!season||t.season===season)&&(!league||t.league===league)
+   &&(league||!/apertura|clausura/i.test(t.league)));
+  rows=aggregateStandings(src.flatMap(t=>t.rows.map(r=>({...r,season:t.season}))));
+  title=(season?`Temporada ${season}`:'Todas las temporadas')+' · '+(league||'Todas las ligas');
+  note=league?'Suma de todas las tablas de esa liga (h133).'
+   :'Suma de todas las tablas de liga (h133), sin Apertura/Clausura, como h132.';
+  showTemps=!season;
+ }else{
+  const comp=compVal==='__todas'?null:compVal.slice(5);
+  const raw=resultsStandingsRows(comp,season);
+  rows=aggregateStandings(raw);
+  title=(season?`Temporada ${season}`:'Todas las temporadas')+' · '+(comp||'Todas las competiciones');
+  note=`Desde la base de resultados: ${raw.length/2} partidos, 3/1/0 con resultado oficial (sanciones incluidas, penaltis = empate).`;
+  showTemps=!season;
+ }
+ $('#cla-out').className='';
+ $('#cla-out').innerHTML=`<p class="mut small">${esc(title)} · ${rows.length} equipos. ${esc(note)}</p>
+ <div class="scroll"><table><tr><th class="n">Pos</th><th>Equipo</th>${showTemps?'<th class="n">Temp.</th>':''}<th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">GF</th><th class="n">GC</th><th class="n">Dif</th><th class="n">Pts</th></tr>
+ ${rows.map((r,i)=>{const dif=r.gf-r.gc;return `<tr${i===0?' class="champ"':''}><td class="n">${i+1}</td><td>${badgeImg(r.team)}${ent(r.team,i===0)}</td>${showTemps?`<td class="n">${r.temps?r.temps.size:''}</td>`:''}<td class="n">${r.pj}</td><td class="n">${r.g}</td><td class="n">${r.e}</td><td class="n">${r.p}</td><td class="n">${r.gf}</td><td class="n">${r.gc}</td><td class="n">${dif>0?'+':''}${dif}</td><td class="n"><b>${r.pts}</b></td></tr>`}).join('')||'<tr><td colspan="11" class="mut">Sin datos para esa combinación.</td></tr>'}
+ </table></div>`}
+$('#cla-season').onchange=fillCompetitions;$('#cla-league').onchange=renderTable;
+$('#cla-team-btn').onclick=()=>{const q=norm($('#cla-team').value);if(!q)return;setState('equipo',$('#cla-team').value.trim());
+ const hits=[];for(const t of tables)for(const r of t.rows)if(norm(r.team)===q)hits.push({s:t.season,l:t.league,...r});
+ hits.sort((a,b)=>b.s-a.s);
+ if(!hits.length){$('#cla-team-out').innerHTML='<p class="err">Equipo no encontrado en las clasificaciones históricas. Elige uno de la lista.</p>';return}
+ const titles=hits.filter(h=>h.pos===1).length;
+ $('#cla-team-out').innerHTML=`<p class="mut small">${badgeImg(hits[0].team)}${ent(hits[0].team,true)} · ${hits.length} temporadas de liga · ${titles} título(s) de liga</p>
+ <div class="scroll"><table><tr><th class="n">Temp.</th><th>Liga</th><th class="n">Pos</th><th class="n">PJ</th><th class="n">G-E-P</th><th class="n">GF-GC</th><th class="n">Pts</th></tr>
+ ${hits.map(h=>`<tr${h.pos===1?' class="champ"':''}><td class="n">T${h.s}</td><td>${esc(h.l)}</td><td class="n">${h.pos}</td><td class="n">${h.pj}</td><td class="n">${h.g}-${h.e}-${h.p}</td><td class="n">${h.gf}-${h.gc}</td><td class="n"><b>${h.pts}</b></td></tr>`).join('')}
+ </table></div>`};
+
+
+/* ---------- Iconos de trofeo por competición: SVG dibujados en código propio,
+   genéricos, sin logos ni marcas. Forma según tipo y acento según ámbito.
+   GUARDADOS PERO DESACTIVADOS (22/12/2026, decisión de Gary): el set completo
+   de 65 iconos sigue aquí abajo; para reactivarlos basta poner
+   TROPHIES_ENABLED=true. No se dibuja ninguno mientras esté en false. ---------- */
+const TROPHIES_ENABLED=false;
+function trophyIcon(comp){
+ if(!TROPHIES_ENABLED)return '';
+ const n=norm(comp);
+ let hash=0;for(const ch of comp)hash=(hash*31+ch.charCodeAt(0))>>>0;
+ const hues=[210,265,190,330,150,25,45,355,175,285];
+ const accent='hsl('+hues[hash%hues.length]+' 85% 62%)';
+ const gold='#f5c542',goldD='#b8860b',silver='#dbe4f2',silverD='#8fa3bf',bronze='#e09a5a';
+ let kind='cup',metal=gold,metalD=goldD,extra='';
+ if(/mundialito/.test(n)){kind='globe';metal=silver;metalD=silverD}
+ else if(n==='mundial'){kind='globe'}
+ else if(/champions/.test(n)){kind='ears';metal=silver;metalD=silverD}
+ else if(/europa league/.test(n)){kind='tall';metal='#f2a65a';metalD='#b96a1e'}
+ else if(/conference/.test(n)){kind='cup';metal='#7ee2a8';metalD='#2f9e63'}
+ else if(/libertadores/.test(n)){kind='tall'}
+ else if(/recopa/.test(n)){kind='laurel';metal=silver;metalD=silverD}
+ else if(/supercopa/.test(n)){kind='plate';metal=silver;metalD=silverD}
+ else if(/sub 21|youth|filiales/.test(n)){kind='sprout';metal='#a7f3d0';metalD='#34d399'}
+ else if(/^liga|torneo/.test(n)){kind='league'}
+ else if(/copa america|copa africa|copa asia|eurocopa|nations|confederaciones/.test(n)){kind='shieldcup'}
+ if(/femenina/.test(n))extra='<circle cx="16" cy="10" r="2.1" fill="#fb7185"/>';
+ if(/tsm/.test(n))extra='<path d="M16 6.2l1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.3-2.3 1.3.5-2.5-1.8-1.7 2.5-.3z" fill="'+accent+'"/>';
+ if(/apertura/.test(n))extra='<circle cx="16" cy="9.5" r="2.4" fill="#fde68a"/><path d="M16 4.6v1.6M10.8 9.5h1.6M19.6 9.5h1.6M12.3 5.8l1.1 1.1M19.7 5.8l-1.1 1.1" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>';
+ if(/clausura/.test(n))extra='<path d="M19.4 6.2a4.4 4.4 0 1 0 2.6 6.4 5.4 5.4 0 0 1-2.6-6.4z" fill="#e0e7ff"/>';
+ const ribbon='<path d="M11 21.5h10l-1.2 3H12.2z" fill="'+accent+'"/>';
+ const base='<rect x="10.5" y="24.6" width="11" height="2.6" rx="1" fill="'+metalD+'"/><rect x="12.5" y="27.2" width="7" height="1.8" rx=".8" fill="#334155"/>';
+ const stem='<path d="M14.6 17.5h2.8l.7 4.4h-4.2z" fill="'+metalD+'"/>';
+ let body='';
+ if(kind==='globe')body='<circle cx="16" cy="10.5" r="6.6" fill="'+metal+'"/><ellipse cx="16" cy="10.5" rx="3" ry="6.6" fill="none" stroke="'+metalD+'" stroke-width="1.2"/><path d="M9.6 8.2h12.8M9.6 12.8h12.8" stroke="'+metalD+'" stroke-width="1.2" fill="none"/>'+stem;
+ else if(kind==='ears')body='<path d="M9.5 4.5h13l-.9 7.2a5.8 5.8 0 0 1-11.2 0z" fill="'+metal+'"/><path d="M9.5 5.5C5.8 5.5 4.6 9 6 11.6c1.1 2 3.4 2.9 5.2 2.4M22.5 5.5c3.7 0 4.9 3.5 3.5 6.1-1.1 2-3.4 2.9-5.2 2.4" fill="none" stroke="'+metalD+'" stroke-width="1.9" stroke-linecap="round"/><path d="M16 7l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L13 9.2l2.1-.3z" fill="'+accent+'"/>'+stem;
+ else if(kind==='tall')body='<path d="M11.5 3.8h9l-.7 9.5a4 4 0 0 1-7.6 0z" fill="'+metal+'"/><path d="M11.8 7.5c2.8 1.6 5.6 1.6 8.4 0" stroke="'+metalD+'" stroke-width="1.4" fill="none"/><path d="M15 17.2h2l.5 4.7h-3z" fill="'+metalD+'"/>';
+ else if(kind==='plate')body='<ellipse cx="16" cy="12" rx="8.6" ry="7.4" fill="'+metal+'"/><ellipse cx="16" cy="12" rx="5.6" ry="4.6" fill="none" stroke="'+metalD+'" stroke-width="1.5"/><path d="M16 8.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L12.7 11l2.3-.3z" fill="'+accent+'"/><path d="M14.8 19.2h2.4l.5 2.7h-3.4z" fill="'+metalD+'"/>';
+ else if(kind==='shieldcup')body='<path d="M16 3.4l7.5 2.4v6.4c0 5-3.2 8.2-7.5 10-4.3-1.8-7.5-5-7.5-10V5.8z" fill="'+metal+'"/><path d="M16 5.8l5.2 1.7v4.9c0 3.6-2.2 6-5.2 7.4-3-1.4-5.2-3.8-5.2-7.4V7.5z" fill="none" stroke="'+accent+'" stroke-width="1.7"/><circle cx="16" cy="11.6" r="2.5" fill="'+accent+'"/><path d="M14.8 21.8h2.4l.5 2.4h-3.4z" fill="'+metalD+'"/>';
+ else if(kind==='league')body='<path d="M10 4.2h12l-1 7.6a5.2 5.2 0 0 1-10 0z" fill="'+metal+'"/><path d="M10.2 5.6C7.3 5.4 6 8 7 10.3c.8 1.8 2.8 2.6 4.4 2.2M21.8 5.6c2.9-.2 4.2 2.4 3.2 4.7-.8 1.8-2.8 2.6-4.4 2.2" fill="none" stroke="'+metalD+'" stroke-width="1.8" stroke-linecap="round"/><rect x="11.4" y="7.2" width="9.2" height="2.6" rx="1.2" fill="'+accent+'"/>'+extra+stem;
+ else if(kind==='laurel')body='<path d="M10.5 4.5h11l-.9 7a4.8 4.8 0 0 1-9.2 0z" fill="'+metal+'"/><path d="M7.6 17.5c-1.8-3.4-1.6-7.4.4-10.8M24.4 17.5c1.8-3.4 1.6-7.4-.4-10.8" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.6 2.2"/>'+stem;
+ else if(kind==='sprout')body='<path d="M11 8h10l-.8 5.6a4.4 4.4 0 0 1-8.4 0z" fill="'+metal+'"/><path d="M16 8c0-2.6 1.7-4.2 4.2-4.4-.2 2.7-1.7 4.3-4.2 4.4zM16 8c0-2.2-1.4-3.6-3.6-3.8.2 2.3 1.5 3.7 3.6 3.8z" fill="#4ade80"/>'+stem;
+ else body='<path d="M10 4.5h12l-1 7.4a5.2 5.2 0 0 1-10 0z" fill="'+metal+'"/><rect x="11.2" y="7.6" width="9.6" height="2.4" rx="1.2" fill="'+accent+'"/><path d="M10.2 5.8C7.4 5.6 6.2 8.1 7.1 10.3c.8 1.8 2.7 2.5 4.3 2.1M21.8 5.8c2.8-.2 4 2.3 3.1 4.5-.8 1.8-2.7 2.5-4.3 2.1" fill="none" stroke="'+metalD+'" stroke-width="1.8" stroke-linecap="round"/>'+extra+stem;
+ if(kind==='shieldcup'&&/femenina/.test(n))body+=extra;
+ return '<svg class="trophy" viewBox="0 0 32 32" role="img" aria-label="Trofeo: '+esc(comp)+'" title="'+esc(comp)+'">'+body+ribbon+base+'</svg>';
+}
+
+/* Banderas SVG propias reutilizadas tal cual del Buscador de jugadores
+   (set aprobado, 181 países, código propio sin imágenes externas). */
+/* Banderas SVG propias y simplificadas (sin imágenes externas):
+   diseños geométricos básicos dibujados por código para que todos
+   los países de la lista y todas las nacionalidades tengan bandera. */
+const FLAG_COLORS = { k:'#161616', w:'#ffffff', r:'#d21034', R:'#8a1538', o:'#f77f00',
+    y:'#ffd100', g:'#007a3d', G:'#046a38', b:'#0057b8', B:'#00247d', s:'#74acdf',
+    t:'#00a9ce', n:'#8a1538', p:'#ef3340', m:'#7b2d26', e:'#009b77', a:'#f4c430',
+    c:'#00b2a9', d:'#003da5', i:'#009246', j:'#ce2b37', l:'#78be20', u:'#6cace4' };
+const FLAG_SPECS = {
+    AFG:'v:krg', ALB:'o:r k', DEU:'h:kry', AGO:'h:rk', ATA:'o:b w', SAU:'o:G w',
+    DZA:'v:gw|*r', ARG:'h:sws|oy', ARM:'h:rbo', AUS:'c:B b|*w', AUT:'h:rwr',
+    AZE:'h:brg|*w', BHS:'t:k tyt', BGD:'o:g r', BHR:'vw:w2r3', BLZ:'hw:b1r1b4r1b1',
+    BEN:'l:g yr', BTN:'d:oy', BLR:'hw:r2g1', MMR:'h:ygr|*w', BOL:'h:ryg',
+    BIH:'t:y bbb', BWA:'hw:s3w1k2w1s3', BRA:'o:g y', BRN:'d:yk', BGR:'h:wgr',
+    BFA:'h:rg|*y', BDI:'s:w rg', BEL:'v:kyr', KHM:'hw:b1r2b1', CMR:'v:gry|*y',
+    CAN:'vw:r1w2r1|*r', QAT:'vw:w2R3', TCD:'v:byr', CZE:'t:b wr', CHL:'c:b wr|*w',
+    CHN:'c:r rrr|*y', CYP:'o:w o', COL:'hw:y2br', COG:'d:gr|/y', PRK:'hw:b1w1r3w1b1',
+    KOR:'o:w r', CRI:'hw:bwr2wb', CIV:'v:owg', HRV:'h:rwb', CUB:'t:r bwbwb|*w',
+    DNK:'n:r w', TLS:'t:k rrr', ECU:'hw:y2br', EGY:'h:r w k', SLV:'h:bwb',
+    ARE:'l:r g w k', ERI:'t:r g b', SCT:'s:b w', SVK:'h:wbr', SVN:'h:wbr',
+    ESP:'hw:r1y2r1', USA:'c:B rwrwrwr', EST:'h:bk w', SWZ:'hw:b1y1r2y1b1',
+    ETH:'h:ygr|og', PHL:'t:w br|*y', FIN:'n:w b', FJI:'c:B sss', FRA:'v:bwr',
+    GAB:'h:gyb', WLS:'h:wg|*r', GMB:'hw:r1w1b2w1g1', GEO:'x:w r', GHA:'h:ryg|*k',
+    GRC:'c:b bwbwbwbwb', GRL:'h:wr|ow', GTM:'v:sws', GIN:'v:ryg', GNQ:'t:b gw r',
+    GNB:'l:r yg|*k', GUY:'t:k ggg', HTI:'h:br', HND:'h:twt|*t', HUN:'h:r w g',
+    IND:'h:owg|ob', IDN:'h:rw', ENG:'x:w r', IRQ:'h:r w k', IRL:'v:gwo',
+    NIR:'x:w r|*r', IRN:'h:g w r', ISL:'n:b w r', FLK:'c:B bbb', SLB:'d:bg|/y',
+    ISR:'hw:b1w3b1|*b', ITA:'v:g w r', JAM:'s:y gk', JPN:'o:w r', JOR:'t:r k w g',
+    KAZ:'o:t y', KEN:'h:k r g', KGZ:'o:r y', KOS:'o:b y', KWT:'t:k g w r',
+    LAO:'hw:r1b2r1|ow', LSO:'h:b w g', LVA:'hw:m2w1m2', LBR:'c:B rwrwrwr|*w',
+    LBY:'hw:r1k2g1|*w', LTU:'h:ygr', LUX:'h:r w s', LBN:'hw:r1w2r1|og',
+    MKD:'o:r y', MDG:'l:w r g', MYS:'c:B rwrwrwr|*y', MWI:'h:k r g|*r',
+    MLI:'v:gyr', MAR:'o:r g', MRT:'hw:r1G3r1|*y', MDA:'v:byr', MNG:'v:rbr|*y',
+    MNE:'o:r y', MOZ:'t:r gky', MEX:'v:g w r', NAM:'d:bg|/r', NPL:'o:b r',
+    NIC:'h:bwb', NGA:'v:g w g', 'X-NorthernCyprus':'hw:w2r1w2r1w2', NOR:'n:r w b',
+    NCL:'h:brg|oy', NZL:'c:B bbb|*r', NER:'h:owg|oo', OMN:'l:r w r g',
+    PAK:'vw:w1G3|*w', PSE:'t:r k w g', PAN:'q:w r b w', PNG:'d:rk|*y',
+    PRY:'h:r w b', NLD:'h:r w b', PER:'v:r w r', POL:'h:w r', PRT:'vw:g2r3|oy',
+    PRI:'t:b rwrwr|*w', COD:'d:s s|/r', CAF:'h:b w g y r', DOM:'x:w br',
+    RWA:'hw:s2yg|oy', ROU:'v:byr', RUS:'h:wbr', SEN:'v:gyr|*g', SRB:'h:r b w',
+    SLE:'h:g w b', SYR:'h:g w k|*r', SOM:'o:s w', 'X-Somaliland':'h:g w r|*k',
+    LKA:'vw:g1o1m4', ZAF:'d:B r|/g', SDN:'t:g r w k', SSD:'t:b k r g|*y',
+    SWE:'n:b y', CHE:'x:r w', SUR:'hw:g2w1r2w1g2|*y', ESH:'t:r k w g',
+    THA:'hw:r1w1b2w1r1', TWN:'c:d rrr|*w', TZA:'d:gb|/k', TJK:'hw:r2w1g2|*y',
+    ATF:'c:B bbb', TGO:'c:r gygyg|*w', TTO:'d:r r|/k', TKM:'o:G w', TUR:'o:r w',
+    TUN:'o:r w', UKR:'h:by', UGA:'h:k y r k y r', URY:'c:w rwrwrwr|oy',
+    UZB:'h:s w g', VUT:'t:k r g', VEN:'h:ybr|*w', VNM:'o:r y', YEM:'h:r w k',
+    DJI:'t:w s g|*r', ZMB:'o:g o', ZWE:'t:k gy r k r y g|*r'
+};
+/* Banderas complejas dibujadas a mano en SVG propio (simplificadas pero reconocibles) */
+const FLAG_CUSTOM = {
+    NOR: '<rect width="60" height="40" fill="#ba0c2f"/><rect x="14" width="12" height="40" fill="#fff"/><rect y="14" width="60" height="12" fill="#fff"/><rect x="17" width="6" height="40" fill="#00205b"/><rect y="17" width="60" height="6" fill="#00205b"/>',
+    ISL: '<rect width="60" height="40" fill="#02529c"/><rect x="14" width="12" height="40" fill="#fff"/><rect y="14" width="60" height="12" fill="#fff"/><rect x="17" width="6" height="40" fill="#dc1e35"/><rect y="17" width="60" height="6" fill="#dc1e35"/>',
+    FIN: '<rect width="60" height="40" fill="#fff"/><rect x="16" width="10" height="40" fill="#002f6c"/><rect y="15" width="60" height="10" fill="#002f6c"/>',
+    SWE: '<rect width="60" height="40" fill="#006aa7"/><rect x="16" width="9" height="40" fill="#fecc00"/><rect y="15.5" width="60" height="9" fill="#fecc00"/>',
+    DNK: '<rect width="60" height="40" fill="#c8102e"/><rect x="16" width="8" height="40" fill="#fff"/><rect y="16" width="60" height="8" fill="#fff"/>',
+    GBR: '<rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><rect x="24" width="12" height="40" fill="#fff"/><rect y="14" width="60" height="12" fill="#fff"/><rect x="26.5" width="7" height="40" fill="#c8102e"/><rect y="16.5" width="60" height="7" fill="#c8102e"/>',
+    FRO: '<rect width="60" height="40" fill="#fff"/><rect x="14" width="12" height="40" fill="#005eb8"/><rect y="14" width="60" height="12" fill="#005eb8"/><rect x="17" width="6" height="40" fill="#ef3340"/><rect y="17" width="60" height="6" fill="#ef3340"/>',
+    ALA: '<rect width="60" height="40" fill="#005293"/><rect x="14" width="12" height="40" fill="#ffce00"/><rect y="14" width="60" height="12" fill="#ffce00"/><rect x="17" width="6" height="40" fill="#d21034"/><rect y="17" width="60" height="6" fill="#d21034"/>',
+    BRA: '<rect width="60" height="40" fill="#009739"/><polygon points="30,4 54,20 30,36 6,20" fill="#fedD00"/><circle cx="30" cy="20" r="10.5" fill="#012169"/><path d="M20.5 15.5Q31 22 40.5 24.5L39.5 27Q30 24.5 19.8 18Z" fill="#fff"/><circle cx="26" cy="24" r="0.8" fill="#fff"/><circle cx="31" cy="27" r="0.8" fill="#fff"/><circle cx="35" cy="22" r="0.8" fill="#fff"/><circle cx="29" cy="18" r="0.8" fill="#fff"/><circle cx="34" cy="26" r="0.8" fill="#fff"/>',
+    URY: '<rect x="0" y="0.0" width="60" height="4.9" fill="#fff"/><rect x="0" y="4.4" width="60" height="4.9" fill="#0038a8"/><rect x="0" y="8.9" width="60" height="4.9" fill="#fff"/><rect x="0" y="13.3" width="60" height="4.9" fill="#0038a8"/><rect x="0" y="17.8" width="60" height="4.9" fill="#fff"/><rect x="0" y="22.2" width="60" height="4.9" fill="#0038a8"/><rect x="0" y="26.7" width="60" height="4.9" fill="#fff"/><rect x="0" y="31.1" width="60" height="4.9" fill="#0038a8"/><rect x="0" y="35.6" width="60" height="4.9" fill="#fff"/><rect width="24" height="17.8" fill="#fff"/><path d="M12 8.9L19.0 8.9" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L18.5 11.6" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L16.9 13.8" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L14.7 15.4" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L12.0 15.9" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L9.3 15.4" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L7.1 13.8" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L5.5 11.6" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L5.0 8.9" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L5.5 6.2" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L7.1 4.0" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L9.3 2.4" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L12.0 1.9" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L14.7 2.4" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L16.9 4.0" stroke="#fcd116" stroke-width="1.4"/><path d="M12 8.9L18.5 6.2" stroke="#fcd116" stroke-width="1.4"/><circle cx="12" cy="8.9" r="3.4" fill="#fcd116" stroke="#7b3f00" stroke-width=".5"/>',
+    USA: '<rect x="0" y="0.0" width="60" height="3.6" fill="#b22234"/><rect x="0" y="3.1" width="60" height="3.6" fill="#fff"/><rect x="0" y="6.2" width="60" height="3.6" fill="#b22234"/><rect x="0" y="9.2" width="60" height="3.6" fill="#fff"/><rect x="0" y="12.3" width="60" height="3.6" fill="#b22234"/><rect x="0" y="15.4" width="60" height="3.6" fill="#fff"/><rect x="0" y="18.5" width="60" height="3.6" fill="#b22234"/><rect x="0" y="21.5" width="60" height="3.6" fill="#fff"/><rect x="0" y="24.6" width="60" height="3.6" fill="#b22234"/><rect x="0" y="27.7" width="60" height="3.6" fill="#fff"/><rect x="0" y="30.8" width="60" height="3.6" fill="#b22234"/><rect x="0" y="33.8" width="60" height="3.6" fill="#fff"/><rect x="0" y="36.9" width="60" height="3.6" fill="#b22234"/><rect width="26" height="21.5" fill="#3c3b6e"/><circle cx="3.0" cy="3.4" r="1.05" fill="#fff"/><circle cx="7.4" cy="3.4" r="1.05" fill="#fff"/><circle cx="11.8" cy="3.4" r="1.05" fill="#fff"/><circle cx="16.200000000000003" cy="3.4" r="1.05" fill="#fff"/><circle cx="20.6" cy="3.4" r="1.05" fill="#fff"/><circle cx="25.0" cy="3.4" r="1.05" fill="#fff"/><circle cx="3.0" cy="7.6" r="1.05" fill="#fff"/><circle cx="7.4" cy="7.6" r="1.05" fill="#fff"/><circle cx="11.8" cy="7.6" r="1.05" fill="#fff"/><circle cx="16.200000000000003" cy="7.6" r="1.05" fill="#fff"/><circle cx="20.6" cy="7.6" r="1.05" fill="#fff"/><circle cx="25.0" cy="7.6" r="1.05" fill="#fff"/><circle cx="3.0" cy="11.8" r="1.05" fill="#fff"/><circle cx="7.4" cy="11.8" r="1.05" fill="#fff"/><circle cx="11.8" cy="11.8" r="1.05" fill="#fff"/><circle cx="16.200000000000003" cy="11.8" r="1.05" fill="#fff"/><circle cx="20.6" cy="11.8" r="1.05" fill="#fff"/><circle cx="25.0" cy="11.8" r="1.05" fill="#fff"/><circle cx="3.0" cy="16.0" r="1.05" fill="#fff"/><circle cx="7.4" cy="16.0" r="1.05" fill="#fff"/><circle cx="11.8" cy="16.0" r="1.05" fill="#fff"/><circle cx="16.200000000000003" cy="16.0" r="1.05" fill="#fff"/><circle cx="20.6" cy="16.0" r="1.05" fill="#fff"/><circle cx="25.0" cy="16.0" r="1.05" fill="#fff"/><circle cx="3.0" cy="20.2" r="1.05" fill="#fff"/><circle cx="7.4" cy="20.2" r="1.05" fill="#fff"/><circle cx="11.8" cy="20.2" r="1.05" fill="#fff"/><circle cx="16.200000000000003" cy="20.2" r="1.05" fill="#fff"/><circle cx="20.6" cy="20.2" r="1.05" fill="#fff"/><circle cx="25.0" cy="20.2" r="1.05" fill="#fff"/>',
+    AUS: '<rect width="60" height="40" fill="#00247d"/><rect x="0" y="0" width="30" height="20" fill="#00247d"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3.6"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/><rect x="12.0" y="0" width="6.0" height="20" fill="#fff"/><rect x="0" y="6.8" width="30" height="6.4" fill="#fff"/><rect x="13.2" y="0" width="3.6" height="20" fill="#c8102e"/><rect x="0" y="8.0" width="30" height="4.0" fill="#c8102e"/><polygon points="15.0,26.5 16.1,29.5 19.3,29.6 16.8,31.6 17.6,34.6 15.0,32.9 12.4,34.6 13.2,31.6 10.7,29.6 13.9,29.5" fill="#fff"/><circle cx="46" cy="8" r="1.7" fill="#fff"/><circle cx="52" cy="15" r="1.7" fill="#fff"/><circle cx="43" cy="18" r="1.7" fill="#fff"/><circle cx="49" cy="27" r="1.7" fill="#fff"/><circle cx="46" cy="34" r="1.7" fill="#fff"/>',
+    NZL: '<rect width="60" height="40" fill="#00247d"/><rect x="0" y="0" width="30" height="20" fill="#00247d"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3.6"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/><rect x="12.0" y="0" width="6.0" height="20" fill="#fff"/><rect x="0" y="6.8" width="30" height="6.4" fill="#fff"/><rect x="13.2" y="0" width="3.6" height="20" fill="#c8102e"/><rect x="0" y="8.0" width="30" height="4.0" fill="#c8102e"/><circle cx="45" cy="9" r="2.1" fill="#cc142b"/><circle cx="50" cy="16" r="2.1" fill="#cc142b"/><circle cx="44" cy="22" r="2.1" fill="#cc142b"/><circle cx="48" cy="30" r="2.1" fill="#cc142b"/>',
+    FJI: '<rect width="60" height="40" fill="#68bfe5"/><rect x="0" y="0" width="30" height="20" fill="#00247d"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3.6"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/><rect x="12.0" y="0" width="6.0" height="20" fill="#fff"/><rect x="0" y="6.8" width="30" height="6.4" fill="#fff"/><rect x="13.2" y="0" width="3.6" height="20" fill="#c8102e"/><rect x="0" y="8.0" width="30" height="4.0" fill="#c8102e"/><rect x="40" y="11" width="13" height="18" fill="#fff" stroke="#c8102e"/><path d="M40 17h13M46.5 11v18" stroke="#c8102e" stroke-width="2"/>',
+    FLK: '<rect width="60" height="40" fill="#00247d"/><rect x="0" y="0" width="30" height="20" fill="#00247d"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3.6"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/><rect x="12.0" y="0" width="6.0" height="20" fill="#fff"/><rect x="0" y="6.8" width="30" height="6.4" fill="#fff"/><rect x="13.2" y="0" width="3.6" height="20" fill="#c8102e"/><rect x="0" y="8.0" width="30" height="4.0" fill="#c8102e"/><circle cx="46" cy="20" r="8" fill="#fff"/><path d="M40 24q6-8 12 0q-6 3-12 0" fill="#68bfe5"/>',
+    GRC: '<rect x="0" y="0.0" width="60" height="4.9" fill="#0d5eaf"/><rect x="0" y="4.4" width="60" height="4.9" fill="#fff"/><rect x="0" y="8.9" width="60" height="4.9" fill="#0d5eaf"/><rect x="0" y="13.3" width="60" height="4.9" fill="#fff"/><rect x="0" y="17.8" width="60" height="4.9" fill="#0d5eaf"/><rect x="0" y="22.2" width="60" height="4.9" fill="#fff"/><rect x="0" y="26.7" width="60" height="4.9" fill="#0d5eaf"/><rect x="0" y="31.1" width="60" height="4.9" fill="#fff"/><rect x="0" y="35.6" width="60" height="4.9" fill="#0d5eaf"/><rect width="22.2" height="22.2" fill="#0d5eaf"/><rect x="8.9" width="4.4" height="22.2" fill="#fff"/><rect y="8.9" width="22.2" height="4.4" fill="#fff"/>',
+    CHL: '<rect width="60" height="20" fill="#fff"/><rect y="20" width="60" height="20" fill="#d52b1e"/><rect width="20" height="20" fill="#0039a6"/><polygon points="10.0,5.4 11.1,8.4 14.4,8.6 11.8,10.6 12.7,13.7 10.0,11.9 7.3,13.7 8.2,10.6 5.6,8.6 8.9,8.4" fill="#fff"/>',
+    CUB: '<rect x="0" y="0.0" width="60" height="8.5" fill="#002a8f"/><rect x="0" y="8.0" width="60" height="8.5" fill="#fff"/><rect x="0" y="16.0" width="60" height="8.5" fill="#002a8f"/><rect x="0" y="24.0" width="60" height="8.5" fill="#fff"/><rect x="0" y="32.0" width="60" height="8.5" fill="#002a8f"/><polygon points="0,0 24,20 0,40" fill="#cf142b"/><polygon points="8.0,16.4 8.9,18.8 11.4,18.9 9.4,20.5 10.1,22.9 8.0,21.5 5.9,22.9 6.6,20.5 4.6,18.9 7.1,18.8" fill="#fff"/>',
+    PRI: '<rect x="0" y="0.0" width="60" height="8.5" fill="#ed0000"/><rect x="0" y="8.0" width="60" height="8.5" fill="#fff"/><rect x="0" y="16.0" width="60" height="8.5" fill="#ed0000"/><rect x="0" y="24.0" width="60" height="8.5" fill="#fff"/><rect x="0" y="32.0" width="60" height="8.5" fill="#ed0000"/><polygon points="0,0 24,20 0,40" fill="#0050f0"/><polygon points="8.0,16.4 8.9,18.8 11.4,18.9 9.4,20.5 10.1,22.9 8.0,21.5 5.9,22.9 6.6,20.5 4.6,18.9 7.1,18.8" fill="#fff"/>',
+    PHL: '<rect width="60" height="20" fill="#0038a8"/><rect y="20" width="60" height="20" fill="#ce1126"/><polygon points="0,0 26,20 0,40" fill="#fff"/><circle cx="9" cy="20" r="3.2" fill="#fcd116"/><circle cx="3" cy="4" r="1.4" fill="#fcd116"/><circle cx="3" cy="36" r="1.4" fill="#fcd116"/><circle cx="22" cy="20" r="1.4" fill="#fcd116"/>',
+    MEX: '<rect x="0.0" y="0" width="20.5" height="40" fill="#006847"/><rect x="20.0" y="0" width="20.5" height="40" fill="#fff"/><rect x="40.0" y="0" width="20.5" height="40" fill="#ce1126"/><circle cx="30" cy="20" r="5" fill="#8a6d3b"/><path d="M25 23q5-7 10 0q-5 2-10 0" fill="#006847"/>',
+    ARG: '<rect x="0" y="0.0" width="60" height="13.8" fill="#74acdf"/><rect x="0" y="13.3" width="60" height="13.8" fill="#fff"/><rect x="0" y="26.7" width="60" height="13.8" fill="#74acdf"/><circle cx="30" cy="20" r="4.4" fill="#f6b40e" stroke="#853805" stroke-width=".6"/><path d="M30 20L37.0 20.0" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L36.5 22.7" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L34.9 24.9" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L32.7 26.5" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L30.0 27.0" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L27.3 26.5" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L25.1 24.9" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L23.5 22.7" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L23.0 20.0" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L23.5 17.3" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L25.1 15.1" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L27.3 13.5" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L30.0 13.0" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L32.7 13.5" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L34.9 15.1" stroke="#f6b40e" stroke-width="1.2"/><path d="M30 20L36.5 17.3" stroke="#f6b40e" stroke-width="1.2"/>',
+    ESP: '<rect x="0" y="0.0" width="60" height="10.5" fill="#aa151b"/><rect x="0" y="10.0" width="60" height="20.5" fill="#f1bf00"/><rect x="0" y="30.0" width="60" height="10.5" fill="#aa151b"/><rect x="13" y="14" width="7" height="11" fill="#aa151b" stroke="#f1bf00"/><rect x="15" y="16" width="3" height="5" fill="#f1bf00"/>',
+    PRT: '<rect width="24" height="40" fill="#046a38"/><rect x="24" width="36" height="40" fill="#da291c"/><circle cx="24" cy="20" r="8" fill="#ffe900"/><rect x="20" y="14" width="8" height="12" fill="#da291c" stroke="#fff"/>',
+    CAN: '<rect x="0.0" y="0" width="15.5" height="40" fill="#d80621"/><rect x="15.0" y="0" width="30.5" height="40" fill="#fff"/><rect x="45.0" y="0" width="15.5" height="40" fill="#d80621"/><path d="M30 9l2 5 4-2-1.5 4.5L39 15l-3.5 3.5 3 1-4.5 1.5.8 4.5h-9.6l.8-4.5L21.5 19.5l3-1L21 15l4.5 1.5L24 12l4 2Z" fill="#d80621"/><rect x="29" y="25" width="2" height="6" fill="#d80621"/>',
+    KOR: '<rect width="60" height="40" fill="#fff"/><path d="M30 10a10 10 0 0 1 0 20a5 5 0 0 1 0-10a5 5 0 0 0 0-10" fill="#cd2e3a"/><path d="M30 30a10 10 0 0 1 0-20a5 5 0 0 1 0 10a5 5 0 0 0 0 10" fill="#0047a0"/>',
+    TUR: '<rect width="60" height="40" fill="#e30a17"/><circle cx="24" cy="20" r="10" fill="#fff"/><circle cx="27.8" cy="20" r="8.2" fill="#e30a17"/><polygon points="39.0,15.0 40.2,18.3 43.8,18.5 41.0,20.6 41.9,24.0 39.0,22.1 36.1,24.0 37.0,20.6 34.2,18.5 37.8,18.3" fill="#fff"/>',
+    PAK: '<rect width="15" height="40" fill="#fff"/><rect x="15" width="45" height="40" fill="#01411c"/><circle cx="36" cy="20" r="9" fill="#fff"/><circle cx="39.4" cy="20" r="7.4" fill="#01411c"/><polygon points="45.0,9.6 45.8,11.8 48.2,11.9 46.4,13.4 47.0,15.8 45.0,14.4 43.0,15.8 43.6,13.4 41.8,11.9 44.2,11.8" fill="#fff"/>',
+    MYS: '<rect x="0" y="0.0" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="2.9" width="60" height="3.4" fill="#fff"/><rect x="0" y="5.7" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="8.6" width="60" height="3.4" fill="#fff"/><rect x="0" y="11.4" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="14.3" width="60" height="3.4" fill="#fff"/><rect x="0" y="17.1" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="20.0" width="60" height="3.4" fill="#fff"/><rect x="0" y="22.9" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="25.7" width="60" height="3.4" fill="#fff"/><rect x="0" y="28.6" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="31.4" width="60" height="3.4" fill="#fff"/><rect x="0" y="34.3" width="60" height="3.4" fill="#cc0001"/><rect x="0" y="37.1" width="60" height="3.4" fill="#fff"/><rect width="30" height="20" fill="#010066"/><circle cx="12" cy="10" r="6.5" fill="#fc0"/><circle cx="14.5" cy="10" r="5.3" fill="#010066"/><polygon points="22.0,6.0 23.0,8.6 25.8,8.8 23.6,10.5 24.4,13.2 22.0,11.7 19.6,13.2 20.4,10.5 18.2,8.8 21.0,8.6" fill="#fc0"/>',
+    LBR: '<rect x="0" y="0.0" width="60" height="4.1" fill="#bf0a30"/><rect x="0" y="3.6" width="60" height="4.1" fill="#fff"/><rect x="0" y="7.3" width="60" height="4.1" fill="#bf0a30"/><rect x="0" y="10.9" width="60" height="4.1" fill="#fff"/><rect x="0" y="14.5" width="60" height="4.1" fill="#bf0a30"/><rect x="0" y="18.2" width="60" height="4.1" fill="#fff"/><rect x="0" y="21.8" width="60" height="4.1" fill="#bf0a30"/><rect x="0" y="25.5" width="60" height="4.1" fill="#fff"/><rect x="0" y="29.1" width="60" height="4.1" fill="#bf0a30"/><rect x="0" y="32.7" width="60" height="4.1" fill="#fff"/><rect x="0" y="36.4" width="60" height="4.1" fill="#bf0a30"/><rect width="24" height="21.8" fill="#002868"/><polygon points="12.0,6.3 13.1,9.3 16.4,9.5 13.8,11.5 14.7,14.6 12.0,12.8 9.3,14.6 10.2,11.5 7.6,9.5 10.9,9.3" fill="#fff"/>',
+    TWN: '<rect width="60" height="40" fill="#fe0000"/><rect width="30" height="20" fill="#000095"/><circle cx="15" cy="10" r="5.5" fill="#fff"/><circle cx="15" cy="10" r="3.4" fill="#000095"/>',
+    CHN: '<rect width="60" height="40" fill="#de2910"/><polygon points="12.0,4.5 13.4,8.1 17.2,8.3 14.2,10.7 15.2,14.4 12.0,12.3 8.8,14.4 9.8,10.7 6.8,8.3 10.6,8.1" fill="#ffde00"/><circle cx="22" cy="4" r="1.8" fill="#ffde00"/><circle cx="25" cy="9" r="1.8" fill="#ffde00"/><circle cx="25" cy="15" r="1.8" fill="#ffde00"/><circle cx="22" cy="19" r="1.8" fill="#ffde00"/>',
+    VNM: '<rect width="60" height="40" fill="#da251d"/><polygon points="30.0,11.0 32.2,16.9 38.6,17.2 33.6,21.2 35.3,27.3 30.0,23.8 24.7,27.3 26.4,21.2 21.4,17.2 27.8,16.9" fill="#ff0"/>',
+    MAR: '<rect width="60" height="40" fill="#c1272d"/><path d="M30 11l2.7 8.3h8.7l-7 5.1 2.7 8.3-7.1-5.1-7.1 5.1 2.7-8.3-7-5.1h8.7Z" fill="none" stroke="#006233" stroke-width="1.8"/>',
+    ISR: '<rect x="0" y="0.0" width="60" height="8.5" fill="#0038b8"/><rect x="0" y="8.0" width="60" height="24.5" fill="#fff"/><rect x="0" y="32.0" width="60" height="8.5" fill="#0038b8"/><path d="M30 12l7 12H23Z M30 28l-7-12h14Z" fill="none" stroke="#0038b8" stroke-width="1.8"/>',
+    CHE: '<rect width="60" height="40" fill="#da291c"/><rect x="25" y="8" width="10" height="24" fill="#fff"/><rect x="18" y="15" width="24" height="10" fill="#fff"/>',
+    GEO: '<rect width="60" height="40" fill="#fff"/><rect x="26" width="8" height="40" fill="#ff0000"/><rect y="16" width="60" height="8" fill="#ff0000"/><path d="M10 8h6M13 5v6" stroke="#ff0000" stroke-width="2"/><path d="M44 8h6M47 5v6" stroke="#ff0000" stroke-width="2"/><path d="M10 32h6M13 29v6" stroke="#ff0000" stroke-width="2"/><path d="M44 32h6M47 29v6" stroke="#ff0000" stroke-width="2"/>',
+    MKD: '<rect width="60" height="40" fill="#d20000"/><path d="M30 20L64 20" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L54 37" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L30 44" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L6 37" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L-4 20" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L6 3" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L30 -4" stroke="#ffe600" stroke-width="3.4"/><path d="M30 20L54 3" stroke="#ffe600" stroke-width="3.4"/><circle cx="30" cy="20" r="6" fill="#ffe600"/>',
+    KAZ: '<rect width="60" height="40" fill="#00afca"/><rect width="9" height="40" fill="#fec50c"/><circle cx="34" cy="15" r="5" fill="#fec50c"/><path d="M22 29q12-8 24 0q-12 4-24 0" fill="#fec50c"/>',
+    LKA: '<rect width="60" height="40" fill="#8d153a"/><rect width="9" height="40" fill="#00534e"/><rect x="9" width="9" height="40" fill="#eb7400"/><rect x="21" y="4" width="35" height="32" fill="none" stroke="#ffbe29" stroke-width="2.4"/><circle cx="38" cy="20" r="7" fill="#ffbe29"/>',
+    ZAF: '<rect width="60" height="20" fill="#e03c31"/><rect y="20" width="60" height="20" fill="#001489"/><path d="M0 0L24 20L0 40L0 29L13 20L0 11Z" fill="#007749"/><path d="M13 20H60" stroke="#007749" stroke-width="8"/><path d="M0 3L19 20L0 37" fill="none" stroke="#fff" stroke-width="3"/><polygon points="0,7 14,20 0,33" fill="#000"/><polygon points="0,10 10,20 0,30" fill="#ffb612"/>',
+    JAM: '<rect width="60" height="40" fill="#009b3a"/><polygon points="0,40 60,40 30,20" fill="#009b3a"/><polygon points="0,0 30,20 0,40" fill="#000"/><polygon points="60,0 60,40 30,20" fill="#000"/><path d="M0 0L60 40M60 0L0 40" stroke="#fed100" stroke-width="5"/>',
+    BDI: '<rect width="60" height="40" fill="#ce1126"/><polygon points="0,0 30,20 0,40" fill="#1eb53a"/><polygon points="60,0 60,40 30,20" fill="#1eb53a"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="5"/><circle cx="30" cy="20" r="7" fill="#fff"/><circle cx="30" cy="16" r="1.5" fill="#ce1126"/><circle cx="26.5" cy="22" r="1.5" fill="#ce1126"/><circle cx="33.5" cy="22" r="1.5" fill="#ce1126"/>',
+    HRV: '<rect x="0" y="0.0" width="60" height="13.8" fill="#ff0000"/><rect x="0" y="13.3" width="60" height="13.8" fill="#fff"/><rect x="0" y="26.7" width="60" height="13.8" fill="#171796"/><rect x="25" y="13" width="10" height="14" fill="#ff0000" stroke="#171796"/><rect x="25.0" y="13.0" width="2.5" height="3.5" fill="#fff"/><rect x="30.0" y="13.0" width="2.5" height="3.5" fill="#fff"/><rect x="25.0" y="16.5" width="2.5" height="3.5" fill="#fff"/><rect x="30.0" y="16.5" width="2.5" height="3.5" fill="#fff"/><rect x="25.0" y="20.0" width="2.5" height="3.5" fill="#fff"/><rect x="30.0" y="20.0" width="2.5" height="3.5" fill="#fff"/><rect x="25.0" y="23.5" width="2.5" height="3.5" fill="#fff"/><rect x="30.0" y="23.5" width="2.5" height="3.5" fill="#fff"/>',
+    SVK: '<rect x="0" y="0.0" width="60" height="13.8" fill="#fff"/><rect x="0" y="13.3" width="60" height="13.8" fill="#0b4ea2"/><rect x="0" y="26.7" width="60" height="13.8" fill="#ee1c25"/><rect x="10" y="13" width="9" height="14" fill="#ee1c25" stroke="#fff"/><path d="M14.5 15v9M11.5 18h6M12.5 21h4" stroke="#fff" stroke-width="1.8"/>',
+    SVN: '<rect x="0" y="0.0" width="60" height="13.8" fill="#fff"/><rect x="0" y="13.3" width="60" height="13.8" fill="#005da4"/><rect x="0" y="26.7" width="60" height="13.8" fill="#ed1c24"/><rect x="10" y="8" width="9" height="13" fill="#005da4" stroke="#fff"/><polygon points="10,21 14.5,12 19,21" fill="#fff"/>',
+    SRB: '<rect x="0" y="0.0" width="60" height="13.8" fill="#c6363c"/><rect x="0" y="13.3" width="60" height="13.8" fill="#0c4076"/><rect x="0" y="26.7" width="60" height="13.8" fill="#fff"/><rect x="17" y="13" width="9" height="14" fill="#c6363c" stroke="#f5c518"/><circle cx="21.5" cy="20" r="3" fill="#fff"/>',
+    MNE: '<rect width="60" height="40" fill="#c40308"/><rect x="3" y="3" width="54" height="34" fill="none" stroke="#d3ae3b" stroke-width="2.4"/><circle cx="30" cy="20" r="8" fill="none" stroke="#d3ae3b" stroke-width="2.4"/><circle cx="30" cy="20" r="3.4" fill="#d3ae3b"/>',
+    ALB: '<rect width="60" height="40" fill="#e41e20"/><path d="M30 8l4 7 8-4-3 8 7 3-8 3 3 7-8-4-3 6-3-6-8 4 3-7-8-3 7-3-3-8 8 4Z" fill="#000"/>',
+    WLS: '<rect width="60" height="20" fill="#fff"/><rect y="20" width="60" height="20" fill="#00ad36"/><path d="M18 24q8-13 20-8l6-4-2 8q4 7-4 10l5 4-9 1-3 5-3-6q-10 1-13-6l-6 2 4-6Z" fill="#d21034"/>',
+    ENG: '<rect width="60" height="40" fill="#fff"/><rect x="25" width="10" height="40" fill="#ce1124"/><rect y="15" width="60" height="10" fill="#ce1124"/>',
+    SCT: '<rect width="60" height="40" fill="#0065bf"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/>',
+    NIR: '<rect width="60" height="40" fill="#fff"/><rect x="25" width="10" height="40" fill="#ce1124"/><rect y="15" width="60" height="10" fill="#ce1124"/><circle cx="30" cy="20" r="7" fill="#fff"/><polygon points="30.0,15.0 31.2,18.3 34.8,18.5 32.0,20.6 32.9,24.0 30.0,22.1 27.1,24.0 28.0,20.6 25.2,18.5 28.8,18.3" fill="#ce1124"/>',
+    IND: '<rect x="0" y="0.0" width="60" height="13.8" fill="#ff9933"/><rect x="0" y="13.3" width="60" height="13.8" fill="#fff"/><rect x="0" y="26.7" width="60" height="13.8" fill="#138808"/><circle cx="30" cy="20" r="5" fill="none" stroke="#000080" stroke-width="1.6"/><path d="M30 20L35.0 20.0" stroke="#000080" stroke-width=".7"/><path d="M30 20L34.3 22.5" stroke="#000080" stroke-width=".7"/><path d="M30 20L32.5 24.3" stroke="#000080" stroke-width=".7"/><path d="M30 20L30.0 25.0" stroke="#000080" stroke-width=".7"/><path d="M30 20L27.5 24.3" stroke="#000080" stroke-width=".7"/><path d="M30 20L25.7 22.5" stroke="#000080" stroke-width=".7"/><path d="M30 20L25.0 20.0" stroke="#000080" stroke-width=".7"/><path d="M30 20L25.7 17.5" stroke="#000080" stroke-width=".7"/><path d="M30 20L27.5 15.7" stroke="#000080" stroke-width=".7"/><path d="M30 20L30.0 15.0" stroke="#000080" stroke-width=".7"/><path d="M30 20L32.5 15.7" stroke="#000080" stroke-width=".7"/><path d="M30 20L34.3 17.5" stroke="#000080" stroke-width=".7"/>',
+    NPL: '<path d="M8 3h34L25 17h22L8 38Z" fill="#dc143c" stroke="#003893" stroke-width="2.4"/><circle cx="19" cy="12" r="3.4" fill="#fff"/><polygon points="18,24 20,29 25,29 21,32 22.5,37 18,34 13.5,37 15,32 11,29 16,29" fill="#fff"/>',
+    BTN: '<rect width="60" height="40" fill="#ff4e12"/><polygon points="0,40 60,0 60,40" fill="#ffd520"/><path d="M20 24q10-12 22-6l4-4-1 8q3 6-5 8l4 4-9-1-4 5-3-6q-8 0-11-5l-5 1 4-4Z" fill="#fff"/>',
+    KHM: '<rect x="0" y="0.0" width="60" height="10.5" fill="#032ea1"/><rect x="0" y="10.0" width="60" height="20.5" fill="#e00025"/><rect x="0" y="30.0" width="60" height="10.5" fill="#032ea1"/><rect x="22" y="17" width="16" height="8" fill="#fff"/><polygon points="25,17 27,12 29,17 31,11 33,17 35,12 37,17" fill="#fff"/>',
+    LAO: '<rect x="0" y="0.0" width="60" height="10.5" fill="#ce1126"/><rect x="0" y="10.0" width="60" height="20.5" fill="#002868"/><rect x="0" y="30.0" width="60" height="10.5" fill="#ce1126"/><circle cx="30" cy="20" r="6.5" fill="#fff"/>',
+    MMR: '<rect x="0" y="0.0" width="60" height="13.8" fill="#fecb00"/><rect x="0" y="13.3" width="60" height="13.8" fill="#34b233"/><rect x="0" y="26.7" width="60" height="13.8" fill="#ea2839"/><polygon points="30.0,12.0 32.0,17.3 37.6,17.5 33.2,21.0 34.7,26.5 30.0,23.4 25.3,26.5 26.8,21.0 22.4,17.5 28.0,17.3" fill="#fff"/>',
+    TLS: '<rect width="60" height="40" fill="#da291c"/><polygon points="0,0 34,20 0,40" fill="#ffc72c"/><polygon points="0,0 24,20 0,40" fill="#000"/><polygon points="8.0,16.6 8.8,18.8 11.2,18.9 9.4,20.4 10.0,22.8 8.0,21.4 6.0,22.8 6.6,20.4 4.8,18.9 7.2,18.8" fill="#fff"/>',
+    PNG: '<polygon points="0,0 60,0 0,40" fill="#000"/><polygon points="60,0 60,40 0,40" fill="#ce1126"/><circle cx="14" cy="10" r="1.8" fill="#fff"/><circle cx="20" cy="17" r="1.8" fill="#fff"/><circle cx="14" cy="24" r="1.8" fill="#fff"/><circle cx="24" cy="27" r="1.8" fill="#fff"/><path d="M38 25q8-12 16-8q-3 8-10 10l5 5-9-2-4 5-1-7q-6 0-8-4Z" fill="#fcd116"/>',
+    GUY: '<rect width="60" height="40" fill="#009e49"/><polygon points="0,0 42,20 0,40" fill="#fff"/><polygon points="0,3 36,20 0,37" fill="#fcd116"/><polygon points="0,8 24,20 0,32" fill="#000"/><polygon points="0,11 19,20 0,29" fill="#ce1126"/>',
+    SUR: '<rect x="0" y="0.0" width="60" height="10.5" fill="#377e3f"/><rect x="0" y="10.0" width="60" height="5.5" fill="#fff"/><rect x="0" y="15.0" width="60" height="10.5" fill="#b40a2d"/><rect x="0" y="25.0" width="60" height="5.5" fill="#fff"/><rect x="0" y="30.0" width="60" height="10.5" fill="#377e3f"/><polygon points="30.0,14.0 31.5,18.0 35.7,18.1 32.4,20.8 33.5,24.9 30.0,22.5 26.5,24.9 27.6,20.8 24.3,18.1 28.5,18.0" fill="#ecc81d"/>',
+    HTI: '<rect width="30" height="40" fill="#00209f"/><rect x="30" width="30" height="40" fill="#d21034"/><rect x="22" y="13" width="16" height="14" fill="#fff"/>',
+    DOM: '<rect width="60" height="40" fill="#fff"/><rect width="26" height="16" fill="#002d62"/><rect x="34" width="26" height="16" fill="#ce1126"/><rect y="24" width="26" height="16" fill="#ce1126"/><rect x="34" y="24" width="26" height="16" fill="#002d62"/><rect x="25" y="15" width="10" height="10" fill="#fff" stroke="#888"/>',
+    CRI: '<rect x="0" y="0.0" width="60" height="7.2" fill="#002b7f"/><rect x="0" y="6.7" width="60" height="7.2" fill="#fff"/><rect x="0" y="13.3" width="60" height="13.8" fill="#ce1126"/><rect x="0" y="26.7" width="60" height="7.2" fill="#fff"/><rect x="0" y="33.3" width="60" height="7.2" fill="#002b7f"/><circle cx="22" cy="20" r="4.6" fill="#fff" stroke="#888"/>',
+    ECU: '<rect x="0" y="0.0" width="60" height="20.5" fill="#ffdd00"/><rect x="0" y="20.0" width="60" height="10.5" fill="#034ea2"/><rect x="0" y="30.0" width="60" height="10.5" fill="#ed1c24"/><circle cx="30" cy="20" r="6" fill="#8a6d3b"/><path d="M24 17q6-6 12 0q-6 3-12 0" fill="#034ea2"/>',
+    VEN: '<rect x="0" y="0.0" width="60" height="13.8" fill="#fcd116"/><rect x="0" y="13.3" width="60" height="13.8" fill="#00247d"/><rect x="0" y="26.7" width="60" height="13.8" fill="#cf142b"/><circle cx="20" cy="20" r="1.5" fill="#fff"/><circle cx="25" cy="17.5" r="1.5" fill="#fff"/><circle cx="30" cy="16.8" r="1.5" fill="#fff"/><circle cx="35" cy="17.5" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/>',
+    BOL: '<rect x="0" y="0.0" width="60" height="13.8" fill="#d52b1e"/><rect x="0" y="13.3" width="60" height="13.8" fill="#f9e300"/><rect x="0" y="26.7" width="60" height="13.8" fill="#007934"/><circle cx="30" cy="20" r="5" fill="#8a6d3b"/>',
+    PRY: '<rect x="0" y="0.0" width="60" height="13.8" fill="#d52b1e"/><rect x="0" y="13.3" width="60" height="13.8" fill="#fff"/><rect x="0" y="26.7" width="60" height="13.8" fill="#0038a8"/><circle cx="30" cy="20" r="5.4" fill="none" stroke="#009b3a" stroke-width="1.6"/><polygon points="30.0,17.0 30.7,19.0 32.9,19.1 31.2,20.4 31.8,22.4 30.0,21.3 28.2,22.4 28.8,20.4 27.1,19.1 29.3,19.0" fill="#fcd116"/>',
+    PER: '<rect x="0.0" y="0" width="20.5" height="40" fill="#d91023"/><rect x="20.0" y="0" width="20.5" height="40" fill="#fff"/><rect x="40.0" y="0" width="20.5" height="40" fill="#d91023"/><rect x="26" y="14" width="8" height="12" fill="#8a6d3b"/>',
+    COL: '<rect x="0" y="0.0" width="60" height="20.5" fill="#fcd116"/><rect x="0" y="20.0" width="60" height="10.5" fill="#003893"/><rect x="0" y="30.0" width="60" height="10.5" fill="#ce1126"/>',
+    CYP: '<rect width="60" height="40" fill="#fff"/><path d="M18 12l14-4 9 6-4 5 5 6-10 2-5 7-4-7-9-2 6-6Z" fill="#d57800"/><path d="M18 30q12 5 24 0" stroke="#4e7a3a" stroke-width="2" fill="none"/>',
+    KOS: '<rect width="60" height="40" fill="#244aa5"/><path d="M22 10l13-3 8 8-5 9-11 6-8-7Z" fill="#d0a650"/><circle cx="18" cy="7" r="1.5" fill="#fff"/><circle cx="25" cy="5.5" r="1.5" fill="#fff"/><circle cx="32" cy="5.5" r="1.5" fill="#fff"/><circle cx="39" cy="7" r="1.5" fill="#fff"/><circle cx="45" cy="10" r="1.5" fill="#fff"/>',
+    MNG: '<rect x="0.0" y="0" width="20.5" height="40" fill="#c4272f"/><rect x="20.0" y="0" width="20.5" height="40" fill="#0066b3"/><rect x="40.0" y="0" width="20.5" height="40" fill="#c4272f"/><circle cx="10" cy="13" r="3.4" fill="#f9cf02"/><rect x="7" y="19" width="6" height="9" fill="#f9cf02"/>',
+    TKM: '<rect width="60" height="40" fill="#00843d"/><rect x="8" width="10" height="40" fill="#7b2d26"/><circle cx="36" cy="14" r="6" fill="#fff"/><circle cx="38.3" cy="14" r="4.9" fill="#00843d"/><circle cx="47" cy="8" r="1.5" fill="#fff"/><circle cx="51" cy="13" r="1.5" fill="#fff"/><circle cx="47" cy="19" r="1.5" fill="#fff"/>',
+    UZB: '<rect x="0" y="0.0" width="60" height="13.8" fill="#0099b5"/><rect x="0" y="13.3" width="60" height="13.8" fill="#fff"/><rect x="0" y="26.7" width="60" height="13.8" fill="#1eb53a"/><rect y="12.4" width="60" height="1.6" fill="#ce1126"/><rect y="26" width="60" height="1.6" fill="#ce1126"/><circle cx="11" cy="6.5" r="4" fill="#fff"/><circle cx="12.5" cy="6.5" r="3.3" fill="#0099b5"/>',
+    KGZ: '<rect width="60" height="40" fill="#e8112d"/><circle cx="30" cy="20" r="8" fill="#ffef00"/><path d="M30 20L43.0 20.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L42.4 24.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L40.5 27.6" stroke="#ffef00" stroke-width="2"/><path d="M30 20L37.6 30.5" stroke="#ffef00" stroke-width="2"/><path d="M30 20L34.0 32.4" stroke="#ffef00" stroke-width="2"/><path d="M30 20L30.0 33.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L26.0 32.4" stroke="#ffef00" stroke-width="2"/><path d="M30 20L22.4 30.5" stroke="#ffef00" stroke-width="2"/><path d="M30 20L19.5 27.6" stroke="#ffef00" stroke-width="2"/><path d="M30 20L17.6 24.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L17.0 20.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L17.6 16.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L19.5 12.4" stroke="#ffef00" stroke-width="2"/><path d="M30 20L22.4 9.5" stroke="#ffef00" stroke-width="2"/><path d="M30 20L26.0 7.6" stroke="#ffef00" stroke-width="2"/><path d="M30 20L30.0 7.0" stroke="#ffef00" stroke-width="2"/><path d="M30 20L34.0 7.6" stroke="#ffef00" stroke-width="2"/><path d="M30 20L37.6 9.5" stroke="#ffef00" stroke-width="2"/><path d="M30 20L40.5 12.4" stroke="#ffef00" stroke-width="2"/><path d="M30 20L42.4 16.0" stroke="#ffef00" stroke-width="2"/><path d="M24 16q6 5 12 0M24 24q6-5 12 0" stroke="#e8112d" stroke-width="1.6" fill="none"/>'
+};
+
+const flagSvgCache = {};
+function flagSvgUrl(key) {
+    if (flagSvgCache[key]) return flagSvgCache[key];
+    if (FLAG_CUSTOM[key]) {
+        const customSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">${FLAG_CUSTOM[key]}</svg>`;
+        return flagSvgCache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(customSvg);
+    }
+    const spec = FLAG_SPECS[key] || 'h:b w r';
+    const [base, overlay] = spec.split('|');
+    const [type, colorsRaw] = base.split(':');
+    const tokens = (colorsRaw || '').trim().split(/\s+/).filter(Boolean);
+    const col = ch => FLAG_COLORS[ch] || '#888';
+    const W = 60, H = 40;
+    let body = '';
+    const stripes = (vertical) => {
+        const parts = [];
+        tokens.join('').replace(/([a-zA-Z])(\d*)/g, (m, ch, w) => { parts.push([ch, parseInt(w) || 1]); return ''; });
+        const total = parts.reduce((a, p) => a + p[1], 0);
+        let pos = 0;
+        parts.forEach(([ch, w]) => {
+            const size = (vertical ? W : H) * w / total;
+            body += vertical
+                ? `<rect x="${pos}" y="0" width="${size + 0.5}" height="${H}" fill="${col(ch)}"/>`
+                : `<rect x="0" y="${pos}" width="${W}" height="${size + 0.5}" fill="${col(ch)}"/>`;
+            pos += size;
+        });
+    };
+    if (type === 'h' || type === 'hw') stripes(false);
+    else if (type === 'v' || type === 'vw') stripes(true);
+    else if (type === 'n') { // cruz nórdica
+        const bg = col(tokens[0][0]), cross = col(tokens[1][0]);
+        body = `<rect width="${W}" height="${H}" fill="${bg}"/>`;
+        if (tokens[1][1]) body += `<rect x="15" width="12" height="${H}" fill="${col(tokens[1][1])}"/><rect y="14" width="${W}" height="12" fill="${col(tokens[1][1])}"/>`;
+        body += `<rect x="18" width="6" height="${H}" fill="${cross}"/><rect y="17" width="${W}" height="6" fill="${cross}"/>`;
+    } else if (type === 'x') { // cruz centrada
+        body = `<rect width="${W}" height="${H}" fill="${col(tokens[0][0])}"/><rect x="26" width="8" height="${H}" fill="${col(tokens[1][0])}"/><rect y="16" width="${W}" height="8" fill="${col(tokens[1][0])}"/>`;
+    } else if (type === 's') { // aspa
+        body = `<rect width="${W}" height="${H}" fill="${col(tokens[1][0])}"/><path d="M0 0L60 40M60 0L0 40" stroke="${col(tokens[0][0])}" stroke-width="7"/>`;
+        if (tokens[1][1]) body += `<path d="M30 0L0 20L30 40Z" fill="${col(tokens[1][0])}"/><path d="M30 0L60 20L30 40Z" fill="${col(tokens[1][1])}"/>`;
+    } else if (type === 'd') { // diagonal
+        body = `<rect width="${W}" height="${H}" fill="${col(tokens[0][0])}"/><path d="M0 40L60 0L60 40Z" fill="${col(tokens[0][1] || tokens[0][0])}"/>`;
+    } else if (type === 't') { // triángulo al asta + franjas
+        const tri = tokens[0][0];
+        const rest = tokens.slice(1);
+        const saved = tokens.splice(0, tokens.length, ...rest);
+        stripes(false);
+        tokens.splice(0, tokens.length, ...saved);
+        body += `<path d="M0 0L26 20L0 40Z" fill="${col(tri)}"/>`;
+    } else if (type === 'c') { // cantón + franjas
+        const canton = tokens[0][0];
+        const rest = tokens.slice(1);
+        const saved = tokens.splice(0, tokens.length, ...rest);
+        stripes(false);
+        tokens.splice(0, tokens.length, ...saved);
+        body += `<rect width="28" height="21" fill="${col(canton)}"/>`;
+    } else if (type === 'l') { // franja vertical izquierda + franjas derechas
+        const left = tokens[0][0];
+        const rest = tokens.slice(1);
+        const saved = tokens.splice(0, tokens.length, ...rest);
+        body = `<rect width="${W}" height="${H}" fill="${col(left)}"/>`;
+        const parts = rest.join('').split('');
+        parts.forEach((ch, i) => {
+            body += `<rect x="20" y="${H * i / parts.length}" width="40" height="${H / parts.length + 0.5}" fill="${col(ch)}"/>`;
+        });
+        tokens.splice(0, tokens.length, ...saved);
+    } else if (type === 'q') { // cuartos
+        const cs = tokens.join('').split('');
+        body = `<rect width="30" height="20" fill="${col(cs[0])}"/><rect x="30" width="30" height="20" fill="${col(cs[1])}"/><rect y="20" width="30" height="20" fill="${col(cs[2])}"/><rect x="30" y="20" width="30" height="20" fill="${col(cs[3])}"/>`;
+    } else if (type === 'o') { // fondo + disco
+        const cs = tokens.join('').split('');
+        body = `<rect width="${W}" height="${H}" fill="${col(cs[0])}"/><circle cx="30" cy="20" r="10" fill="${col(cs[1] || 'w')}"/>`;
+    } else {
+        body = `<rect width="${W}" height="${H}" fill="#888"/>`;
+    }
+    if (overlay) {
+        if (overlay[0] === '*') body += `<path d="M30 12l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6-5-2.8-5 2.8 1.1-5.6-4.1-3.9 5.6-.7Z" fill="${col(overlay[1])}"/>`;
+        else if (overlay[0] === 'o') body += `<circle cx="30" cy="20" r="7" fill="${col(overlay[1])}"/>`;
+        else if (overlay[0] === '/') body += `<path d="M0 40L60 0" stroke="${col(overlay[1])}" stroke-width="7"/>`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">${body}</svg>`;
+    return flagSvgCache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const FIFA_TO_FLAG={GER:'DEU',SCO:'SCT',CHI:'CHL',DEN:'DNK',GRE:'GRC',NED:'NLD',POR:'PRT',SUI:'CHE',URU:'URY'};
+function flagImgForCountry(name){
+ const code=Object.keys(countryNames).find(c=>countryNames[c]===name)||name;
+ const key=FIFA_TO_FLAG[code]||code;
+ return (FLAG_SPECS[key]||FLAG_CUSTOM[key])
+  ?`<img class="flag" src="${flagSvgUrl(key)}" alt="Bandera de ${esc(name)}" title="${esc(name)}">`:''}
+
+/* ---------- Cara a cara (results.txt) ---------- */
+const CATS=[['CLUBES','Clubes'],['SELECCIONES','Selecciones'],['FILIALES','Filiales'],['FEMENINO','Femenino']];
+let caraData={},caraCat='CLUBES';
+function parseCsvLine(l){const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];
+ if(q){if(ch=='"'){if(l[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+ else if(ch=='"')q=true;else if(ch==','){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function parseResults(t){let sec=null;const data={};
+ for(const l of t.split('\n')){if(!l||(l[0]=='#'&&l[1]!='#'))continue;
+  if(l.startsWith('## ')){sec=l.slice(3).split(' (')[0];data[sec]={rows:[],teams:new Map()};continue}
+  if(!sec||l.startsWith('Temporada,'))continue;const f=parseCsvLine(l);if(f.length<7)continue;
+  const r={s:+f[0].slice(1),c:f[1],r:f[2],h:f[3],hg:+f[4],ag:+f[5],a:f[6],n:f[7]||''};
+  const sx=r.n.match(/oficial (\d+)-(\d+)/);
+  r.oh=sx?+sx[1]:r.hg;r.oa=sx?+sx[2]:r.ag; /* oficial (sanción táctica T) vs campo, como el original */
+  data[sec].rows.push(r);for(const x of[r.h,r.a])data[sec].teams.set(x,(data[sec].teams.get(x)||0)+1)}
+ return data}
+let resultsPromise=null;
+function loadResults(){if(!resultsPromise)resultsPromise=(async()=>{
+ await loadBadges();
+ caraData=parseResults(await fetchText('https://alantsm.github.io/Headtoheadrecorddb/results.txt'));
+ return caraData})();return resultsPromise}
+async function loadCara(){try{
+ await loadResults();
+ applyCaraHash();
+ renderCats();fillCaraTeams();renderCara();
+}catch(e){fail($('#cara-out'),e)}}
+function applyCaraHash(){
+ if(hashState.cat&&caraData[hashState.cat])caraCat=hashState.cat;
+ if(hashState.a)$('#cara-a').value=hashState.a;
+ if(hashState.b)$('#cara-b').value=hashState.b;
+ $('#cara-ignore').checked=hashState.sanc==='1';
+ if(caraData[caraCat]){renderCats();renderCara()}}
+function renderCats(){$('#cara-cats').innerHTML=CATS.filter(c=>caraData[c[0]]).map(([k,n])=>
+ `<button class="pill" data-k="${k}" style="cursor:pointer;${k===caraCat?'border-color:var(--acc);color:var(--acc)':''}">${n} <b>${caraData[k].teams.size}</b></button>`).join('');
+ document.querySelectorAll('#cara-cats .pill').forEach(b=>b.onclick=()=>{caraCat=b.dataset.k;renderCats();fillCaraTeams();renderCara()})}
+function fillCaraTeams(){/* sugerencias propias: se leen de caraData al teclear, con conteo de enfrentamientos */}
+function donut(wa,d,wb){const tot=wa+d+wb;if(!tot)return'';
+ const seg=(v,off,col)=>{const f=v/tot;return `<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${f*100} ${100-f*100}" stroke-dashoffset="${25-off*100}"/>`};
+ return `<svg viewBox="0 0 42 42" width="150" height="150" role="img" aria-label="Victorias y empates">${seg(wa,0,'#3b82f6')}${seg(d,wa/tot,'#a3a3a3')}${seg(wb,(wa+d)/tot,'#f43f5e')}<text x="21" y="20" text-anchor="middle" fill="#e8edf7" font-size="7" font-weight="700">${tot}</text><text x="21" y="25.5" text-anchor="middle" fill="#93a0bb" font-size="3.4">partidos</text></svg>`}
+function renderCara(){const A=$('#cara-a').value.trim(),B=$('#cara-b').value.trim(),out=$('#cara-out');
+ const rows=caraData[caraCat]?caraData[caraCat].rows:[];
+ if(!A||!B){out.className='';out.innerHTML=`<p class="mut">Elige dos equipos para ver su historial de enfrentamientos. Base histórica: ${rows.length.toLocaleString('es-ES')} partidos en esta categoría.</p>`;return}
+ if(norm(A)===norm(B)){out.innerHTML='<p class="err">Elige dos equipos distintos.</p>';return}
+ let ms=rows.filter(r=>(norm(r.h)===norm(A)&&norm(r.a)===norm(B))||(norm(r.h)===norm(B)&&norm(r.a)===norm(A)));
+ const nameA=ms.length?(norm(ms[0].h)===norm(A)?ms[0].h:ms[0].a):A;
+ const nameB=ms.length?(norm(ms[0].h)===norm(B)?ms[0].h:ms[0].a):B;
+ const comps=[...new Set(ms.map(r=>r.c))].sort((a,b)=>a.localeCompare(b,'es'));
+ const seasons=[...new Set(ms.map(r=>r.s))].sort((a,b)=>a-b);
+ const keep=(id,opts,all,want)=>{const v=want!=null?want:$(id).value;
+  $(id).innerHTML=`<option value="">${all}</option>`+opts.map(o=>`<option${String(o)===String(v)?' selected':''}>${esc(o)}</option>`).join('')};
+ keep('#cara-comp',comps,'Todas',hashState.caraComp);
+ keep('#cara-from',seasons.map(s=>'T'+s),'Primera',hashState.desde);
+ keep('#cara-to',seasons.map(s=>'T'+s),'Última',hashState.hasta);
+ const fc=$('#cara-comp').value,ff=$('#cara-from').value?+$('#cara-from').value.slice(1):0,ft=$('#cara-to').value?+$('#cara-to').value.slice(1):999;
+ const ignore=$('#cara-ignore').checked;
+ setState('a',nameA);setState('b',nameB);setState('cat',caraCat);
+ setState('caraComp',fc);setState('desde',$('#cara-from').value);setState('hasta',$('#cara-to').value);
+ setState('sanc',ignore?'1':'');
+ ms=ms.filter(r=>(!fc||r.c===fc)&&r.s>=ff&&r.s<=ft).sort((x,y)=>y.s-x.s);
+ /* Criterio original: sin ignorar, victoria/empate/derrota y puntos según el
+    resultado oficial (sanción táctica T, nota «oficial X-Y»); ignorando, según
+    el resultado del campo. Los goles mostrados son siempre los del campo.
+    No se excluye ningún partido. */
+ const resOf=r=>{const aHome=norm(r.h)===norm(nameA);
+  const ga=aHome?(ignore?r.hg:r.oh):(ignore?r.ag:r.oa);
+  const gb=aHome?(ignore?r.ag:r.oa):(ignore?r.hg:r.oh);
+  return ga>gb?'a':ga<gb?'b':'d'};
+ let wa=0,d=0,wb=0,gfa=0,gfb=0,sanc=0;
+ for(const r of ms){const aHome=norm(r.h)===norm(nameA);
+  gfa+=aHome?r.hg:r.ag;gfb+=aHome?r.ag:r.hg;
+  if(/oficial \d+-\d+/.test(r.n))sanc++;
+  const res=resOf(r);if(res==='a')wa++;else if(res==='b')wb++;else d++}
+ const n=ms.length,p=x=>n?(x/n*100).toFixed(1):'0.0';
+ const ptsA=wa*3+d,ptsB=wb*3+d;
+ const last5=ms.slice(0,5);
+ let streakTxt='—';
+ if(n){const first=resOf(ms[0]);let k=0;
+  while(k<n&&resOf(ms[k])===first)k++;
+  streakTxt=first==='d'?`${k} empate${k!==1?'s':''} seguidos`
+   :`${k} victoria${k!==1?'s':''} seguida${k!==1?'s':''} de ${first==='a'?nameA:nameB}`}
+ out.className='';
+ out.innerHTML=`
+ <div class="vs"><div>${badgeImg(nameA,'big')}<div class="team" style="color:var(--a)">${ent(nameA)}</div></div>
+ <div>${donut(wa,d,wb)}</div>
+ <div>${badgeImg(nameB,'big')}<div class="team" style="color:var(--b)">${ent(nameB)}</div></div></div>
+ <div class="scorebar"><div style="background:var(--a);width:${p(wa)}%">${wa} (${p(wa)}%)</div><div style="background:var(--d);width:${p(d)}%">${d} empates</div><div style="background:var(--b);width:${p(wb)}%">${wb} (${p(wb)}%)</div></div>
+ <p class="mut small" style="text-align:center">Goles (campo): ${esc(nameA)} ${gfa} · ${esc(nameB)} ${gfb}${n?` · Media ${((gfa+gfb)/n).toFixed(2)} goles/partido`:''} · Puntos entre ambos: ${ptsA}–${ptsB}${ignore?' · <b>ignorando sanciones</b>':''}${sanc?` · ${sanc} partido${sanc!==1?'s':''} con sanción`:''}</p>
+ ${n?`<div class="cara-extra">
+  <div class="panel"><h3>Últimos ${last5.length} enfrentamientos</h3>
+  <ul class="last5">${last5.map(r=>`<li><span class="tag">T${r.s}</span> ${esc(r.c)} · ${badgeImg(r.h)}${ent(r.h)} <b>${r.hg}-${r.ag}</b> ${badgeImg(r.a)}${ent(r.a)}${r.n?`<span class="tag">${esc(r.n)}</span>`:''}</li>`).join('')}</ul></div>
+  <div class="panel"><h3>Racha actual</h3><p class="streak">${esc(streakTxt)}</p>
+  <p class="mut small">Según los filtros actuales${ignore?' e ignorando sanciones':' (resultado oficial)'}, del enfrentamiento más reciente hacia atrás.</p></div>
+ </div>
+ <div class="scroll"><table><tr><th class="n">Temp.</th><th>Competición</th><th>Fase</th><th>Partido</th><th class="n">Resultado</th></tr>
+ ${ms.map(r=>`<tr><td class="n">T${r.s}</td><td>${esc(r.c)}</td><td>${esc(r.r)}</td><td>${badgeImg(r.h)}${ent(r.h)} – ${badgeImg(r.a)}${ent(r.a)}${r.n?`<span class="tag">${esc(r.n)}</span>`:''}</td><td class="n"><b>${r.hg}-${r.ag}</b></td></tr>`).join('')}
+ </table></div>`:'<p class="mut">Sin enfrentamientos con esos filtros.</p>'}`}
+for(const id of ['#cara-a','#cara-b','#cara-comp','#cara-from','#cara-to'])$(id).addEventListener('change',()=>{
+ if(id==='#cara-comp')setState('caraComp',$('#cara-comp').value);
+ if(id==='#cara-from')setState('desde',$('#cara-from').value);
+ if(id==='#cara-to')setState('hasta',$('#cara-to').value);
+ renderCara()});
+$('#cara-ignore').addEventListener('change',renderCara);
+$('#cara-swap').onclick=()=>{const a=$('#cara-a').value;$('#cara-a').value=$('#cara-b').value;$('#cara-b').value=a;renderCara()};
+
+/* ---------- Quiz histórico de TSM ----------
+   Preguntas generadas al momento desde los datos reales cargados (h157,
+   h133 y la base de resultados). Cada generador garantiza respuesta única:
+   distractores distintos entre sí y de la correcta, de la misma competición
+   o época cuando se puede. Nada inventado. */
+const qzRand=n=>Math.floor(Math.random()*n);
+const qzPick=a=>a[qzRand(a.length)];
+const qzShuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=qzRand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function qzOptions(correct,pool,n=4){
+ const seen=new Set([norm(correct)]),opts=[correct];
+ for(const p of qzShuffle(pool)){if(opts.length>=n)break;
+  if(p==null||p===''||seen.has(norm(p)))continue;seen.add(norm(p));opts.push(p)}
+ return opts.length>=Math.min(n,2)?qzShuffle(opts):null}
+function qzSeasonOk(season,nivel){
+ const maxS=Math.max(...honours.flatMap(c=>c.rows.map(r=>r.season)));
+ return nivel==='facil'?season>=maxS-12:nivel==='medio'?season>=maxS-24:true}
+function qzCompPool(nivel){
+ return honours.filter(c=>nivel==='facil'?c.rows.length>=18:nivel==='medio'?c.rows.length>=8:true)}
+const QUIZ_GENS={
+ palmares:[
+  function(nivel){ /* campeón de una competición en una temporada */
+   const c=qzPick(qzCompPool(nivel));
+   const rows=c.rows.filter(r=>validName(r.champ)&&qzSeasonOk(r.season,nivel));
+   if(!rows.length)return null;const r=qzPick(rows);
+   const pool=[...new Set(c.rows.flatMap(x=>[x.champ,x.runner]).filter(validName))];
+   const options=qzOptions(r.champ,pool);if(!options)return null;
+   return{cat:'Palmarés',q:`¿Quién ganó ${c.name} en la temporada ${r.season}?`,options,answer:r.champ,
+    explain:`${r.champ} ganó ${c.name} en T${r.season}${validName(r.runner)?`, con ${r.runner} como subcampeón`:''}.`,
+    link:{label:'Ver rankings de '+c.name,comp:c.name}}},
+  function(nivel){ /* subcampeón */
+   const c=qzPick(qzCompPool(nivel));
+   const rows=c.rows.filter(r=>validName(r.runner)&&validName(r.champ)&&qzSeasonOk(r.season,nivel));
+   if(!rows.length)return null;const r=qzPick(rows);
+   const pool=[...new Set(c.rows.flatMap(x=>[x.champ,x.runner]).filter(validName))];
+   const options=qzOptions(r.runner,pool);if(!options)return null;
+   return{cat:'Palmarés',q:`¿Quién fue subcampeón de ${c.name} en la temporada ${r.season}?`,options,answer:r.runner,
+    explain:`El campeón de ${c.name} en T${r.season} fue ${r.champ} y el subcampeón, ${r.runner}.`,
+    link:{label:'Ver rankings de '+c.name,comp:c.name}}},
+  function(nivel){ /* más títulos en una competición (máximo único) */
+   const c=qzPick(qzCompPool(nivel));
+   const data=countTitles(c.rows,r=>r.champ);
+   if(data.length<4||data[0][1]===data[1][1])return null;
+   const options=qzShuffle(data.slice(0,4).map(d=>d[0]));
+   return{cat:'Palmarés',q:`¿Qué equipo tiene más títulos de ${c.name}?`,options,answer:data[0][0],
+    explain:`${data[0][0]} lidera ${c.name} con ${data[0][1]} títulos, por delante de ${data[1][0]} (${data[1][1]}).`,
+    link:{label:'Ver rankings de '+c.name,comp:c.name}}},
+  function(nivel){ /* verdadero o falso */
+   const c=qzPick(qzCompPool(nivel));
+   const rows=c.rows.filter(r=>validName(r.champ)&&qzSeasonOk(r.season,nivel));
+   if(!rows.length)return null;const r=qzPick(rows);
+   const verdad=Math.random()<0.5;
+   const otros=[...new Set(c.rows.map(x=>x.champ).filter(x=>validName(x)&&norm(x)!==norm(r.champ)))];
+   if(!otros.length)return null;
+   const who=verdad?r.champ:qzPick(otros);
+   return{cat:'Palmarés',q:`Verdadero o falso: ${who} ganó ${c.name} en la temporada ${r.season}.`,
+    options:['Verdadero','Falso'],answer:verdad?'Verdadero':'Falso',
+    explain:`El campeón de ${c.name} en T${r.season} fue ${r.champ}.`,
+    link:{label:'Ver rankings de '+c.name,comp:c.name}}}],
+ managers:[
+  function(nivel){ /* mánager campeón */
+   const c=qzPick(qzCompPool(nivel));
+   const rows=c.rows.filter(r=>validName(cleanMgr(r.mgrChamp))&&qzSeasonOk(r.season,nivel));
+   if(!rows.length)return null;const r=qzPick(rows);
+   const pool=[...new Set(honours.flatMap(x=>x.rows).map(x=>cleanMgr(x.mgrChamp)).filter(validName))];
+   const options=qzOptions(cleanMgr(r.mgrChamp),pool);if(!options)return null;
+   return{cat:'Mánagers',q:`¿Qué mánager ganó ${c.name} en la temporada ${r.season} con ${r.champ}?`,options,answer:cleanMgr(r.mgrChamp),
+    explain:`${cleanMgr(r.mgrChamp)} levantó ${c.name} en T${r.season} al frente de ${r.champ}.`,
+    link:{label:'Ficha de '+cleanMgr(r.mgrChamp),entity:cleanMgr(r.mgrChamp)}}},
+  function(){ /* mánager con más títulos en total (máximo único) */
+   const data=countTitles(honours.flatMap(c=>c.rows),r=>cleanMgr(r.mgrChamp));
+   if(data.length<4||data[0][1]===data[1][1])return null;
+   return{cat:'Mánagers',q:'¿Qué mánager ha ganado más títulos en toda la historia de TSM?',
+    options:qzShuffle(data.slice(0,4).map(d=>d[0])),answer:data[0][0],
+    explain:`${data[0][0]} suma ${data[0][1]} títulos, por delante de ${data[1][0]} (${data[1][1]}).`,
+    link:{label:'Ficha de '+data[0][0],entity:data[0][0]}}},
+  function(nivel){ /* con qué equipo ganó un mánager */
+   const c=qzPick(qzCompPool(nivel));
+   const rows=c.rows.filter(r=>validName(cleanMgr(r.mgrChamp))&&validName(r.champ)&&qzSeasonOk(r.season,nivel));
+   if(!rows.length)return null;const r=qzPick(rows);
+   const pool=[...new Set(c.rows.map(x=>x.champ).filter(validName))];
+   const options=qzOptions(r.champ,pool);if(!options)return null;
+   return{cat:'Mánagers',q:`¿Con qué equipo ganó ${cleanMgr(r.mgrChamp)} ${c.name} en la temporada ${r.season}?`,options,answer:r.champ,
+    explain:`Fue con ${r.champ}, campeón de ${c.name} en T${r.season}.`,
+    link:{label:'Ficha de '+r.champ,entity:r.champ}}}],
+ cara:[
+  function(nivel){ /* cuántos enfrentamientos */
+   const d=caraData.CLUBES;if(!d)return null;
+   const r=qzPick(d.rows);
+   const ms=d.rows.filter(x=>(x.h===r.h&&x.a===r.a)||(x.h===r.a&&x.a===r.h));
+   if(ms.length<3)return null;
+   const n=ms.length;
+   const deltas=qzShuffle([1,2,3,5,8,10,-1,-2,-3,-5]).filter(x=>n+x>0);
+   const options=qzOptions(String(n),deltas.map(x=>String(n+x)));if(!options)return null;
+   let wa=0,dr=0,wb=0;for(const x of ms){const ga=x.h===r.h?x.hg:x.ag,gb=x.h===r.h?x.ag:x.hg;
+    if(ga>gb)wa++;else if(ga<gb)wb++;else dr++}
+   return{cat:'Cara a cara',q:`¿Cuántas veces se han enfrentado ${r.h} y ${r.a} en clubes?`,options,answer:String(n),
+    explain:`Se han enfrentado ${n} veces: ${wa} victorias de ${r.h}, ${dr} empates y ${wb} de ${r.a} (goles del campo).`,
+    link:{label:'Ver el cara a cara',cara:[r.h,r.a]}}},
+  function(nivel){ /* resultado del último enfrentamiento */
+   const d=caraData.CLUBES;if(!d)return null;
+   const r=qzPick(d.rows.filter(x=>qzSeasonOk(x.s,nivel)));
+   const ms=d.rows.filter(x=>(x.h===r.h&&x.a===r.a)||(x.h===r.a&&x.a===r.h))
+    .sort((a,b)=>b.s-a.s);
+   const last=ms[0];if(ms.length<2)return null;
+   const score=last.hg+'-'+last.ag;
+   const pool=[...new Set(ms.slice(1).map(x=>x.hg+'-'+x.ag))];
+   const extra=['0-0','1-0','0-1','1-1','2-0','0-2','2-1','1-2','3-0','0-3','2-2'];
+   const options=qzOptions(score,[...pool,...extra]);if(!options)return null;
+   return{cat:'Cara a cara',q:`¿Cuál fue el resultado del último ${last.h} – ${last.a} registrado (T${last.s}, ${last.c})?`,
+    options,answer:score,
+    explain:`El último duelo fue en T${last.s} (${last.c}): ${last.h} ${score} ${last.a}.`,
+    link:{label:'Ver el cara a cara',cara:[last.h,last.a]}}},
+  function(){ /* quién manda en un duelo */
+   const d=caraData.CLUBES;if(!d)return null;
+   const r=qzPick(d.rows);
+   const ms=d.rows.filter(x=>(x.h===r.h&&x.a===r.a)||(x.h===r.a&&x.a===r.h));
+   if(ms.length<8)return null;
+   let wa=0,dr=0,wb=0;for(const x of ms){const ga=x.h===r.h?x.hg:x.ag,gb=x.h===r.h?x.ag:x.hg;
+    if(ga>gb)wa++;else if(ga<gb)wb++;else dr++}
+   if(wa===wb)return null;
+   const leader=wa>wb?r.h:r.a;
+   return{cat:'Cara a cara',q:`En el historial ${r.h} – ${r.a} (${ms.length} partidos), ¿quién ha ganado más veces?`,
+    options:qzShuffle([r.h,r.a,'Están empatados a victorias']),answer:leader,
+    explain:`${r.h} suma ${wa} victorias y ${r.a}, ${wb}, con ${dr} empates (goles del campo).`,
+    link:{label:'Ver el cara a cara',cara:[r.h,r.a]}}}],
+ clasificaciones:[
+  function(nivel){ /* campeón de liga */
+   const ts=tables.filter(t=>t.rows.length>=6&&qzSeasonOk(t.season,nivel));
+   if(!ts.length)return null;const t=qzPick(ts);
+   const champ=t.rows.find(r=>r.pos===1);if(!champ)return null;
+   const options=qzOptions(champ.team,t.rows.map(r=>r.team));if(!options)return null;
+   return{cat:'Clasificaciones',q:`¿Quién ganó ${t.league} en la temporada ${t.season}?`,options,answer:champ.team,
+    explain:`${champ.team} fue campeón de ${t.league} en T${t.season} con ${champ.pts} puntos.`,
+    link:{label:'Ficha de '+champ.team,entity:champ.team}}},
+  function(nivel){ /* puntos del campeón */
+   const ts=tables.filter(t=>t.rows.length>=6&&qzSeasonOk(t.season,nivel));
+   if(!ts.length)return null;const t=qzPick(ts);
+   const champ=t.rows.find(r=>r.pos===1);if(!champ)return null;
+   const pool=t.rows.filter(r=>r.pos>1).map(r=>String(r.pts));
+   const options=qzOptions(String(champ.pts),[...pool,String(champ.pts+3),String(Math.max(0,champ.pts-3))]);
+   if(!options)return null;
+   return{cat:'Clasificaciones',q:`¿Con cuántos puntos ganó ${champ.team} ${t.league} en la temporada ${t.season}?`,
+    options,answer:String(champ.pts),
+    explain:`${champ.team} sumó ${champ.pts} puntos (${champ.g}G-${champ.e}E-${champ.p}P) en T${t.season}.`,
+    link:{label:'Ficha de '+champ.team,entity:champ.team}}},
+  function(nivel){ /* posición de un equipo */
+   const ts=tables.filter(t=>t.rows.length>=8&&qzSeasonOk(t.season,nivel));
+   if(!ts.length)return null;const t=qzPick(ts);const r=qzPick(t.rows);
+   const pool=t.rows.filter(x=>x.pos!==r.pos).map(x=>x.pos+'º');
+   const options=qzOptions(r.pos+'º',pool);if(!options)return null;
+   return{cat:'Clasificaciones',q:`¿En qué posición acabó ${r.team} en ${t.league} en la temporada ${t.season}?`,
+    options,answer:r.pos+'º',
+    explain:`${r.team} acabó ${r.pos}º en ${t.league} T${t.season}, con ${r.pts} puntos.`,
+    link:{label:'Ficha de '+r.team,entity:r.team}}}]
+};
+let qz=null,qzTimer=null;
+async function loadQuiz(){
+ const out=$('#quiz-out');
+ try{await Promise.all([loadPalmares(),loadResults()]);renderDatos();
+  if(hashState.qcat)$('#quiz-cat').value=hashState.qcat;
+  if(hashState.qnivel)$('#quiz-nivel').value=hashState.qnivel;
+ }catch(e){fail(out,e)}}
+function quizGenerate(cat,nivel,num){
+ const cats=cat==='mixto'?Object.keys(QUIZ_GENS):[cat];
+ const qs=[],seen=new Set();let guard=0;
+ while(qs.length<num&&guard++<600){
+  const gen=qzPick(QUIZ_GENS[qzPick(cats)]);
+  let q=null;try{q=gen(nivel)}catch(e){q=null}
+  if(!q||seen.has(q.q))continue;
+  if(new Set(q.options.map(norm)).size!==q.options.length)continue;
+  if(q.options.filter(o=>norm(o)===norm(q.answer)).length!==1)continue;
+  seen.add(q.q);qs.push(q)}
+ return qs}
+function quizStart(){
+ const cat=$('#quiz-cat').value,nivel=$('#quiz-nivel').value,num=+$('#quiz-num').value;
+ setState('qcat',cat);setState('qnivel',nivel);
+ const qs=quizGenerate(cat,nivel,num);
+ if(!qs.length){$('#quiz-out').innerHTML='<p class="err">No se pudieron generar preguntas con esos ajustes. Prueba otro nivel.</p>';return}
+ qz={qs,i:0,score:0,streak:0,best:0,correct:0,answered:false,timerOn:$('#quiz-timer-on').checked,left:0};
+ quizRender()}
+function quizStopTimer(){if(qzTimer){clearInterval(qzTimer);qzTimer=null}}
+function quizRender(){
+ quizStopTimer();
+ const out=$('#quiz-out'),q=qz.qs[qz.i];
+ qz.answered=false;qz.left=20;
+ out.innerHTML=`
+ <div class="quiz-head"><div class="quiz-meta">
+  <span class="pill">Pregunta <b>${qz.i+1}/${qz.qs.length}</b></span>
+  <span class="pill">${esc(q.cat)}</span>
+  <span class="pill">Puntos <b>${fmtN(qz.score)}</b></span>
+  <span class="pill">Racha <b>${qz.streak}${qz.streak>=3?' 🔥':''}</b></span>
+  ${qz.timerOn?'<span class="pill">⏱️ <span class="quiz-timer" id="quiz-clock">20</span> s</span>':''}
+ </div></div>
+ <div class="quiz-bar"><div style="width:${qz.i/qz.qs.length*100}%"></div></div>
+ <p class="quiz-q">${esc(q.q)}</p>
+ <div class="quiz-opts" role="group" aria-label="Opciones de respuesta">
+ ${q.options.map((o,i)=>`<button type="button" class="quiz-opt" data-i="${i}"><span class="key">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}
+ </div><div id="quiz-feed"></div>`;
+ out.querySelectorAll('.quiz-opt').forEach(b=>b.onclick=()=>quizAnswer(+b.dataset.i));
+ const first=out.querySelector('.quiz-opt');if(first)first.focus({preventScroll:true});
+ if(qz.timerOn){qzTimer=setInterval(()=>{qz.left--;
+   const c=$('#quiz-clock');if(c)c.textContent=Math.max(0,qz.left);
+   if(qz.left<=0){quizStopTimer();quizAnswer(-1)}},1000)}}
+function quizAnswer(i){
+ if(!qz||qz.answered)return;qz.answered=true;quizStopTimer();
+ const q=qz.qs[qz.i],chosen=i>=0?q.options[i]:null;
+ const ok=chosen!=null&&norm(chosen)===norm(q.answer);
+ let gained=0;
+ if(ok){qz.streak++;qz.best=Math.max(qz.best,qz.streak);qz.correct++;
+  gained=100+10*(qz.streak-1)+(qz.timerOn?Math.max(0,qz.left)*2:0);qz.score+=gained}
+ else qz.streak=0;
+ document.querySelectorAll('#quiz-out .quiz-opt').forEach((b,j)=>{
+  b.disabled=true;
+  if(norm(q.options[j])===norm(q.answer))b.classList.add('ok');
+  else if(j===i)b.classList.add('ko')});
+ const last=qz.i>=qz.qs.length-1;
+ $('#quiz-feed').innerHTML=`<div class="quiz-feed" role="status">
+  <p style="margin:0 0 6px"><b>${ok?'✅ ¡Correcto! +'+gained+' puntos':i<0?'⏱️ ¡Tiempo!':'❌ No es esa.'}</b>
+  ${ok?'':'La respuesta era <b>'+esc(q.answer)+'</b>.'}</p>
+  <p class="mut small" style="margin:0 0 10px">${esc(q.explain)}</p>
+  <div class="pills" style="margin:0">
+   ${q.link?`<button type="button" class="ghost" id="quiz-link">${esc(q.link.label)} ↗</button>`:''}
+   <button type="button" class="act" id="quiz-next">${last?'Ver resultado':'Siguiente pregunta →'}</button>
+  </div></div>`;
+ const nb=$('#quiz-next');nb.focus({preventScroll:true});
+ nb.onclick=()=>{qz.i++;if(qz.i>=qz.qs.length)quizFinal();else quizRender()};
+ const lb=$('#quiz-link');
+ if(lb)lb.onclick=()=>{const L=q.link;
+  if(L.comp)openCompRanking(L.comp);
+  else if(L.entity)openEntity(L.entity);
+  else if(L.cara){caraCat='CLUBES';$('#cara-a').value=L.cara[0];$('#cara-b').value=L.cara[1];
+   showSub('cara','enfrentamiento',{scroll:true});initSection('cara');
+   if(caraData.CLUBES){renderCats();renderCara()}}}};
+function quizFinal(){
+ quizStopTimer();
+ const n=qz.qs.length,pct=Math.round(qz.correct/n*100);
+ const verdict=pct===100?'🏆 ¡Pleno! Eres una enciclopedia viviente de TSM.'
+  :pct>=80?'🌟 Nivel de mánager campeón. Casi perfecto.'
+  :pct>=60?'👏 Muy buen archivo en la cabeza. A por el pleno.'
+  :pct>=40?'⚽ Vas por buen camino: el Archivo guarda todos los secretos.'
+  :'🧭 Toca pasear por el Archivo… y volver a intentarlo.';
+ const cat=$('#quiz-cat').selectedOptions[0].textContent;
+ const nivel=$('#quiz-nivel').selectedOptions[0].textContent;
+ const share=`Quiz histórico de TSM: ${qz.correct}/${n} aciertos (${pct}%) y ${fmtN(qz.score)} puntos · ${cat} · ${nivel} · mejor racha ${qz.best} 🔥`;
+ $('#quiz-out').innerHTML=`<div class="quiz-final">
+  <div class="quiz-bar"><div style="width:100%"></div></div>
+  <p class="big">${qz.correct}/${n}</p>
+  <p><b>${fmtN(qz.score)} puntos</b> · ${pct}% de aciertos · mejor racha ${qz.best} 🔥</p>
+  <p class="mut">${verdict}</p>
+  <div class="pills" style="justify-content:center">
+   <button type="button" class="act" id="quiz-again">↺ Jugar otra vez</button>
+   <button type="button" class="ghost" id="quiz-copy">Copiar resultado</button>
+  </div></div>`;
+ $('#quiz-again').onclick=quizStart;
+ $('#quiz-copy').onclick=async e=>{
+  try{await navigator.clipboard.writeText(share+'\n'+location.href);
+   e.target.textContent='¡Copiado!'}catch(err){e.target.textContent='No se pudo copiar'}}}
+$('#quiz-start').onclick=()=>{loadQuiz().then(quizStart)};
+document.addEventListener('keydown',e=>{
+ if(curSec!=='quiz'||!qz||qz.answered)return;
+ const map={'1':0,'2':1,'3':2,'4':3,a:0,b:1,c:2,d:3};
+ const i=map[e.key.toLowerCase()];
+ if(i!=null&&i<qz.qs[qz.i].options.length){quizAnswer(i);e.preventDefault()}});
+
+fromHash();
+
+
+/* ---------- Sugerencias propias en tiempo real en todos los buscadores ----------
+   Sustituye al datalist nativo: desplegable azul noche con teclado, clic,
+   resaltado de coincidencia y cierre al clicar fuera. En Cara a cara replica
+   el criterio original: con rival elegido solo salen rivales enfrentados y
+   el conteo va como «N vs»; sin rival, «N PJ». */
+let _entityMeta=null,_entityMetaKey='';
+function entitySuggestions(){
+ const key=honours.length+'/'+honours.reduce((a,c)=>a+c.rows.length,0);
+ if(_entityMeta&&_entityMetaKey===key)return _entityMeta;
+ const teams=new Map(),mgrs=new Map();
+ const bump=(m,k,t)=>{if(!validName(k))return;const e=m.get(k)||{name:k,titles:0};if(t)e.titles++;m.set(k,e)};
+ for(const c of honours)for(const r of c.rows){
+  bump(teams,r.champ,true);bump(teams,r.runner,false);
+  bump(mgrs,cleanMgr(r.mgrChamp),true);bump(mgrs,cleanMgr(r.mgrRunner),false)}
+ _entityMeta=[...teams.values()].map(e=>({...e,meta:e.titles?e.titles+' 🏆':'Equipo',badge:true}))
+  .concat([...mgrs.values()].map(e=>({...e,meta:e.titles?e.titles+' 🏆':'Mánager'})))
+  .sort((a,b)=>a.name.localeCompare(b.name,'es'));
+ _entityMetaKey=key;return _entityMeta}
+function claTeamSuggestions(){
+ const m=new Map();
+ for(const t of tables)for(const r of t.rows){const e=m.get(r.team)||{name:r.team,seasons:new Set()};e.seasons.add(t.season);m.set(r.team,e)}
+ return [...m.values()].map(e=>({name:e.name,meta:e.seasons.size+' temp.',badge:true}))
+  .sort((a,b)=>a.name.localeCompare(b.name,'es'))}
+function caraOpponents(team){
+ const m=new Map();const rows=caraData[caraCat]?caraData[caraCat].rows:[];
+ for(const r of rows){if(r.h===team)m.set(r.a,(m.get(r.a)||0)+1);else if(r.a===team)m.set(r.h,(m.get(r.h)||0)+1)}
+ return m}
+function caraSuggestions(otherId){
+ const data=caraData[caraCat];if(!data)return[];
+ const other=$(otherId).value.trim();
+ const exact=data.teams.has(other)?other:null;
+ const src=exact?caraOpponents(exact):data.teams;
+ return [...src.entries()].filter(([t])=>t!==exact)
+  .map(([t,n])=>({name:t,meta:n+(exact?' vs':' PJ'),badge:true,count:n}))
+  .sort((a,b)=>a.name.localeCompare(b.name,'es'))}
+function highlightMatch(name,q){
+ if(!q)return esc(name);
+ const i=norm(name).indexOf(q);if(i<0)return esc(name);
+ return esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+q.length))+'</mark>'+esc(name.slice(i+q.length))}
+function attachSuggest(inp,source,onPick,limit){
+ if(!inp||inp.dataset.sug)return;inp.dataset.sug='1';
+ inp.setAttribute('role','combobox');inp.setAttribute('aria-expanded','false');inp.setAttribute('aria-autocomplete','list');
+ const wrap=document.createElement('span');wrap.className='sugwrap';
+ inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+ const box=document.createElement('div');box.className='suggest';box.setAttribute('role','listbox');
+ box.id='sug-'+(inp.id||Math.random().toString(36).slice(2));wrap.appendChild(box);
+ let items=[],hl=-1;
+ const close=()=>{box.classList.remove('open');inp.setAttribute('aria-expanded','false');hl=-1;inp.removeAttribute('aria-activedescendant')};
+ const paint=()=>{box.querySelectorAll('.sug-opt').forEach((el,i)=>{el.classList.toggle('hl',i===hl);
+   if(i===hl){inp.setAttribute('aria-activedescendant',el.id);el.scrollIntoView({block:'nearest'})}})};
+ const show=()=>{
+  const q=norm(inp.value.trim());
+  let all=[];try{all=source()||[]}catch(e){all=[]}
+  items=all.filter(it=>!q||norm(it.name).includes(q))
+   .sort((a,b)=>q?((norm(a.name).startsWith(q)?0:1)-(norm(b.name).startsWith(q)?0:1))||a.name.localeCompare(b.name,'es'):0)
+   .slice(0,limit||14);
+  hl=items.length?0:-1;
+  box.innerHTML=items.length?items.map((it,i)=>
+   `<div class="sug-opt${i===hl?' hl':''}" role="option" id="${box.id}-${i}" data-i="${i}" aria-selected="${i===hl}">${it.badge?badgeImg(it.name):''}<span class="sug-name">${highlightMatch(it.name,q)}</span>${it.meta?`<span class="sug-meta">${esc(it.meta)}</span>`:''}</div>`).join('')
+   :'<div class="sug-empty">Sin resultados</div>';
+  box.classList.add('open');inp.setAttribute('aria-expanded','true');paint()};
+ const pick=it=>{if(!it)return;inp.value=it.name;close();
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  if(onPick)onPick(it.name);else inp.dispatchEvent(new Event('change',{bubbles:true}))};
+ inp.addEventListener('focus',show);
+ inp.addEventListener('input',show);
+ inp.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!box.classList.contains('open'))show();
+   hl=items.length?Math.min(items.length-1,Math.max(0,hl+(e.key==='ArrowDown'?1:-1))):-1;paint();e.preventDefault()}
+  else if(e.key==='Enter'){if(box.classList.contains('open')&&items[hl<0?0:hl]){pick(items[hl<0?0:hl]);e.preventDefault()}}
+  else if(e.key==='Escape'){close()}
+  else if(e.key==='Tab'){close()}});
+ box.addEventListener('mousedown',e=>e.preventDefault());
+ box.addEventListener('click',e=>{const o=e.target.closest('.sug-opt[data-i]');if(o)pick(items[+o.dataset.i])});
+ document.addEventListener('mousedown',e=>{if(!wrap.contains(e.target))close()});
+ inp.addEventListener('blur',()=>setTimeout(close,140));
+ return{show,close}}
+attachSuggest($('#global-q'),entitySuggestions,name=>{openEntity(name);$('#global-q').value=''});
+$('#global-q').addEventListener('focus',()=>initSection('palmares'));
+attachSuggest($('#pal-q'),entitySuggestions,()=>renderPalmares());
+attachSuggest($('#pal-grank-q'),()=>globalRankingData().map(([k,v])=>({name:k,meta:v+' 🏆',badge:grankMode!=='mgrs'})),()=>renderGlobalRanking());
+attachSuggest($('#pal-entity'),entitySuggestions,name=>showEntity(name));
+attachSuggest($('#pal-cmp-a'),entitySuggestions,()=>{if($('#pal-cmp-b').value.trim())compareEntities()});
+attachSuggest($('#pal-cmp-b'),entitySuggestions,()=>{if($('#pal-cmp-a').value.trim())compareEntities()});
+attachSuggest($('#cla-team'),claTeamSuggestions,()=>$('#cla-team-btn').click());
+attachSuggest($('#cara-a'),()=>caraSuggestions('#cara-b'),()=>{renderCara();if(!$('#cara-b').value.trim())$('#cara-b').focus()},100);
+attachSuggest($('#cara-b'),()=>caraSuggestions('#cara-a'),()=>renderCara(),100);
+
+/* ---------- Buscadores con lupa y botón de limpiar ---------- */
+(function(){
+ const lupa='<svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
+ document.querySelectorAll('input[type="search"],input[type="text"]').forEach(inp=>{
+  if(inp.closest('.field'))return;
+  const wrap=document.createElement('span');wrap.className='field';
+  inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+  wrap.insertAdjacentHTML('afterbegin',lupa);
+  const clear=document.createElement('button');clear.type='button';clear.className='clear';
+  clear.textContent='✕';clear.title='Limpiar búsqueda';clear.setAttribute('aria-label','Limpiar búsqueda');
+  wrap.appendChild(clear);
+  const sync=()=>wrap.classList.toggle('has-value',!!inp.value);
+  inp.addEventListener('input',sync);sync();
+  clear.addEventListener('click',()=>{inp.value='';sync();
+   inp.dispatchEvent(new Event('input',{bubbles:true}));
+   inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus()});
+ });
+})();
+</script>
 </body>
 </html>
