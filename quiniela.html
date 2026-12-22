@@ -47,13 +47,13 @@ h1 .tsm{color:#ffd94d}
 #ticket .ticket-row:last-child{border-bottom:none}
 #ticket .sign{font-weight:900;background:#e7f4ec;border-radius:6px;min-width:26px;text-align:center}
 #ticket .sign.empty{color:#9db3a5}
-#output{width:100%;height:220px;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.5;padding:10px;border:1px solid #1b7a4b;border-radius:8px;resize:vertical;background:#f7fbf8;color:#123524}
-.button-group{margin-top:12px;display:flex;justify-content:center}
+#output{display:none}
+.button-group{display:flex;justify-content:center}
 #copiar{background:#ffd94d;color:#111;border:none;border-radius:9px;padding:13px 20px;font-size:1.05em;font-weight:900;cursor:pointer;width:100%}
 #copiar:disabled{background:#55705f;color:#cfe3d6;cursor:not-allowed}
 #copiar.copied{background:#22c55e;color:#fff}
-.quick-row{display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:14px auto 0}
-.quick-row button{background:#0e5a38;color:#fff;border:1px solid #1b7a4b;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}
+.quick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.quick-row button{background:#0e5a38;color:#fff;border:1px solid #1b7a4b;border-radius:9px;padding:10px 6px;font-weight:700;cursor:pointer;min-width:0}
 .quick-row button:hover{background:#128050}
 #resetBtn{background:#7f1d1d;border-color:#991b1b}
 .odds-note{max-width:1180px;margin:10px auto 0;color:#bfe3cd;font-size:12px}
@@ -86,15 +86,16 @@ h1 .tsm{color:#ffd94d}
         <div class="progress-wrap"><div id="progressBar"></div></div>
         <div id="progressText">0/12 pronósticos</div>
         <div id="ticket"></div>
-        <textarea id="output" readonly=""></textarea>        
+        <textarea id="output" readonly="" aria-hidden="true" tabindex="-1"></textarea>
+        <div class="quick-row" id="resetBtnContainer">
+            <button id="todoLocalBtn" type="button">Todo local</button>
+            <button id="aleatorioBtn" type="button">Aleatorio</button>
+            <button id="resetBtn" type="button">Limpiar</button>
+        </div>
         <div class="button-group">
             <button id="copiar" disabled>Copiar quiniela para el foro</button>
         </div>
     </div>
-</div><div class="quick-row" id="resetBtnContainer">
-    <button id="todoLocalBtn" type="button">Todo local</button>
-    <button id="aleatorioBtn" type="button">Aleatorio</button>
-    <button id="resetBtn" type="button">Limpiar</button>
 </div>
 <p class="odds-note">Probabilidad de victoria orientativa (1/X/2) calculada según posición en la tabla y racha reciente. Solo una ayuda para pronosticar: es la quiniela de TSM.</p><div id="infoPopup" class="popup-overlay" onclick="hidePopup(event)">
     <div class="popup-content">
